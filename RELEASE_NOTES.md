@@ -1,5 +1,24 @@
 # Release notes
 
+## v2.0.1 (2026-12-03) — patch: arithmetic and metadata consistency
+
+No new calculations; 23 pages, 0 error / 0 overfull / 0 undefined reference; 114/114 traceability.
+
+- **W2 continuum ratio corrected.** Eq. (22) and Table 4 now quote the `k_0^2 -> 0`
+  extrapolated intercept `+9.167e-3 / 1.79587e-2 = 0.510x` (the single-point
+  `k_0 = 0.55` value is `0.505x`; the earlier `0.511x` came from an old `9.18e-3` W2
+  value). `logs/RETRACTED_v1_gravity.md` records both numbers.
+- **Reproducibility Statement** now cites the `v2.0.0` archival record
+  `10.5281/zenodo.24791216` alongside the Concept DOI and notes this `v2.0.1` patch.
+- **Boundary wording kept asymptotic.** The unrounded two-point estimate is
+  `3.656 pp`, so the paper uses `<~3.7 pp (<~8%)` and `<~92%>` rather than a hard
+  `<= 3.65` inequality; the exact `f_b c = 0.165 -> 3.66 pp` derivation is in §4.2 and
+  the massless-limit `0.643x` was added to the §1 scope bullet.
+- **PDF version label** now reads `Version 2.0.1 (December 3, 2026)`, aligned with the
+  Zenodo UTC date.
+- **Conclusion 4(a)** makes the `Lambda a -> 0` trajectory the explicit priority and
+  states that `R_int -> infinity` alone at fixed `Lambda a = 1.2` saturates at `0.565x`.
+
 ## v2.0.0 (2026-12-03) — symmetry-classification release
 
 **This is the first release that supersedes the retracted v1.0.x curved-metric gravity numbers.**
@@ -25,7 +44,7 @@
 - **Density-aligned cavity and mass scan added.** `--r2` compares `R_int = 4.5 -> 5.2`
   (density mismatch `22% -> 4%`): all `D_6` sectors shift by `< 1%`
   (`+0.24%, -0.26%, +0.50%, +0.93%`), bounding Dirichlet boundary effects to
-  `<= 3.65` percentage points; the `m_0 = {0.00, 0.05, 0.20}` scan shows the linear Wilson
+  `~3.66` percentage points (`<~3.7` pp, `<~8%` of the deficit, asymptotic two-point estimate); the `m_0 = {0.00, 0.05, 0.20}` scan shows the linear Wilson
   additive mass (the baseline `m_0 = 0.05` lowers `Z_grav` by `17.7%`) while `c_EM^2` moves by
   only `+0.91% / +2.85%`.
 - **Precision upgrades.** Fourth-order Taylor branch of the Duhamel divided difference

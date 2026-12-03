@@ -19,14 +19,14 @@ authors:
     email: "dev@jecision.com"
     affiliation: "Jecision Co., Ltd."
     orcid: "https://orcid.org/0009-0007-5349-6846"
-version: 2.0.0
+version: 2.0.1
 date-released: "2026-12-03"
 license: MIT
-doi: "10.5281/zenodo.24791216"
+doi: "10.5281/zenodo.24775982"
 identifiers:
   - type: doi
-    value: "10.5281/zenodo.24775982"
-    description: "Concept DOI (all versions)"
+    value: "10.5281/zenodo.24791216"
+    description: "v2.0.0 archival record (superseded by this v2.0.1 patch)"
 repository-code: "https://github.com/kqalea/e8-quasicrystal-spectral-action"
 url: "https://github.com/kqalea/e8-quasicrystal-spectral-action"
 keywords:

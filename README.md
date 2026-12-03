@@ -18,8 +18,8 @@ Spin-2 Counterterms on a Cut-and-Project Icosahedral Lattice* (manuscript in [`p
 > (`omega -> -omega`) and violated `grad_i gamma^j = 0`. The defect is fixed in
 > `v2.0.0`, verified by the first-principles gate `G2b-5` (`grad_i gamma^j = 0` to
 > `7.32e-16`), and a full manifest is archived in
-> [`logs/RETRACTED_v1_gravity.md`](logs/RETRACTED_v1_gravity.md). Use `v2.0.0` via the
-> Concept DOI `10.5281/zenodo.24775982`.
+> [`logs/RETRACTED_v1_gravity.md`](logs/RETRACTED_v1_gravity.md). Use `v2.0.1` (or the latest `v2.0.x`)
+> via the Concept DOI `10.5281/zenodo.24775982`.
 
 ## What this is
 
@@ -47,7 +47,7 @@ both build at **0 error / 0 warning**.
 | Spin-2 counterterms | `Sym^2: 3 -> 2` (`A_{1g} ⊕ E_g ⊕ T_{2g}` -> `A_g ⊕ H_g`) | Fierz–Pauli trace and the four `O(k^2)` kinetic contractions are not protected |
 | TT anisotropy | `Z^3/E8` directional CV ratio `17.9x`; `I_h`-orbit invariance `6.14e-7` | `H_g(5)` irreducible under `I_h` |
 | Off-origin `V_4` average | directional CV `1.235%` vs `Z^3` frozen `23.87%` (`19.3x`) | single-centre CV is `8.1%–10.0%`: statistical, not exact |
-| Density alignment | `R_int = 4.5 -> 5.2` shifts all `D_6` sectors by `< 1%` (`+0.24%, -0.26%, +0.50%, +0.93%`) | bounds Dirichlet boundary effects to `<= 3.65` percentage points |
+| Density alignment | `R_int = 4.5 -> 5.2` shifts all `D_6` sectors by `< 1%` (`+0.24%, -0.26%, +0.50%, +0.93%`) | bounds Dirichlet boundary effects to `~3.66` pp (`<~3.7` pp, `<~8%` of the deficit) |
 | Regulator attribution | bulk-Wilson artifact `>= 92%` of the deficit; `R_int -> ∞` saturates near `0.565x`; `36%` deficit survives `m_0 -> 0` | stiffness magnitudes have **no physical predictive status** |
 | Ergodicity collapse | `0.1439% -> 0.0129%` (`11.2x`, `proportional to m^-1.16`) vs `Z^3` frozen `0.1418%` | overlapping-window spatial averaging on an aperiodic mesh |
 
@@ -100,9 +100,9 @@ the traceability gate must pass.
 
 ## Citing
 
-See [`CITATION.cff`](CITATION.cff). The archived release is `v2.0.0`, version DOI `10.5281/zenodo.24791216`
-(`https://zenodo.org/records/24791216`), under the Zenodo Concept DOI
-`10.5281/zenodo.24775982`. If you use the v1.0.x gravity numbers, do not: they are retracted
+See [`CITATION.cff`](CITATION.cff). The current patch is `v2.0.1`; the `v2.0.0` archival record is
+`10.5281/zenodo.24791216` (`https://zenodo.org/records/24791216`), under the Zenodo
+Concept DOI `10.5281/zenodo.24775982`, which resolves to the latest `v2.0.x` snapshot. If you use the v1.0.x gravity numbers, do not: they are retracted
 ([manifest](logs/RETRACTED_v1_gravity.md)).
 
 ## License

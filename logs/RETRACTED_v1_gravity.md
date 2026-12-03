@@ -35,7 +35,7 @@ instead:
 
 | Quantity | Corrected value | Source log |
 |---|---|---|
-| `Z_grav(k0=0.55)` (`W_2`, 16 dir) | `+9.073e-3` (0.511x cont.) | `logs/paper5_v2_stage0b_smoke.log` |
+| `Z_grav` (`W_2`) | `+9.073e-3` at `k0=0.55` (0.505x); `+9.167e-3` extrapolated `k0^2 -> 0` (0.510x) | `logs/paper5_v2_stage0b_smoke.log` |
 | `Z_grav(k0=0.55)` (`W_4`, single dir) | `+9.497e-3` (0.529x cont.) | `logs/paper5_v2_stage0b_lam_scan.log` |
 | `W_4` Lambda plateau (`Lambda=1.5/2.0`) | `0.803x / 0.778x` cont. | `logs/paper5_v2_stage0b_lam_scan.log` |
 | `Z_grav / (Lambda^2 Z_B)` | `0.1601` | `logs/paper5_v2_stage0b_smoke.log` |

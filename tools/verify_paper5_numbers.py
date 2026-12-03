@@ -242,6 +242,12 @@ for old in [r"1.884\times 10^{-2}", r"1.861\times 10^{-2}", r"50.8\times", "0.33
     if old not in TEX:
         _failures.append(("manuscript literal", "retracted inventory", old, None))
 
+# Source lint: the Eq. (2) 2x2 counterexample must keep its LaTeX row separator.
+# (A missing "\\" does not raise a LaTeX error, so this byte-level check is the only guard.)
+_checked += 1
+if r"\begin{smallmatrix} 2 & 1 \\ 1 & 2 \end{smallmatrix}" not in TEX:
+    _failures.append(("manuscript literal", "Eq. (2) smallmatrix row separator", r"2 & 1 \\ 1 & 2", None))
+
 # =============================================================================
 # Report
 # =============================================================================

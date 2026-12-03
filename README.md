@@ -100,9 +100,10 @@ the traceability gate must pass.
 
 ## Citing
 
-See [`CITATION.cff`](CITATION.cff). The current patch is `v2.0.1`; the `v2.0.0` archival record is
-`10.5281/zenodo.24791216` (`https://zenodo.org/records/24791216`), under the Zenodo
-Concept DOI `10.5281/zenodo.24775982`, which resolves to the latest `v2.0.x` snapshot. If you use the v1.0.x gravity numbers, do not: they are retracted
+See [`CITATION.cff`](CITATION.cff). The current release is `v2.0.1`, version DOI `10.5281/zenodo.24791749`
+(`https://zenodo.org/records/24791749`); the `v2.0.0` archival record is
+`10.5281/zenodo.24791216`, and the Zenodo Concept DOI `10.5281/zenodo.24775982` resolves to
+the latest `v2.0.x` snapshot. If you use the v1.0.x gravity numbers, do not: they are retracted
 ([manifest](logs/RETRACTED_v1_gravity.md)).
 
 ## License

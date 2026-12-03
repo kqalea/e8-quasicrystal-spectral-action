@@ -18,6 +18,8 @@ No new calculations; 23 pages, 0 error / 0 overfull / 0 undefined reference; 114
   Zenodo UTC date.
 - **Conclusion 4(a)** makes the `Lambda a -> 0` trajectory the explicit priority and
   states that `R_int -> infinity` alone at fixed `Lambda a = 1.2` saturates at `0.565x`.
+- **Archived** as Zenodo version DOI `10.5281/zenodo.24791749` (record 24791749), under the
+  Concept DOI `10.5281/zenodo.24775982`; the `v2.0.0` record remains `10.5281/zenodo.24791216`.
 
 ## v2.0.0 (2026-12-03) — symmetry-classification release
 

@@ -22,11 +22,14 @@ authors:
 version: 2.0.1
 date-released: "2026-12-03"
 license: MIT
-doi: "10.5281/zenodo.24775982"
+doi: "10.5281/zenodo.24791749"
 identifiers:
   - type: doi
+    value: "10.5281/zenodo.24775982"
+    description: "Concept DOI (all versions)"
+  - type: doi
     value: "10.5281/zenodo.24791216"
-    description: "v2.0.0 archival record (superseded by this v2.0.1 patch)"
+    description: "v2.0.0 archival record (previous version)"
 repository-code: "https://github.com/kqalea/e8-quasicrystal-spectral-action"
 url: "https://github.com/kqalea/e8-quasicrystal-spectral-action"
 keywords:

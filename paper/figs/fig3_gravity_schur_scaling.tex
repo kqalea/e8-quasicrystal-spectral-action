@@ -1,0 +1,66 @@
+\documentclass[border={6pt 6pt 8pt 6pt}]{standalone}
+\usepackage{amsmath,amssymb}
+\usepackage{pgfplots}
+\usepgfplotslibrary{groupplots}
+\pgfplotsset{compat=1.18}
+\definecolor{cE8}{RGB}{20,90,160}
+\definecolor{cZ3}{RGB}{190,60,40}
+\definecolor{cGr}{RGB}{30,130,80}
+\begin{document}
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=2 by 1, horizontal sep=2.1cm},
+  width=7.2cm, height=5.8cm,
+  tick label style={font=\scriptsize}, label style={font=\small},
+  title style={font=\small},
+  legend style={font=\scriptsize, draw=gray!40, fill=white, fill opacity=0.94,
+                text opacity=1, cells={anchor=west}},
+  grid=major, grid style={gray!20},
+]
+\nextgroupplot[
+  title={(a) Induced gravity $Z_{\mathrm{grav}}^{\mathrm{wave}}(k_0)$ ($\Lambda=1.20$)},
+  xlabel={wavenumber $k_0$},
+  ylabel={$Z_{\mathrm{grav}}^{\mathrm{wave}}$},
+  xmin=0.28, xmax=0.82, ymin=0.0, ymax=0.175,
+  legend pos=north east,
+]
+\addplot[color=cZ3, mark=square*, mark size=2.3pt, thick, dashed,
+  error bars/.cd, y dir=both, y explicit] coordinates {
+  (0.35,0.10548) +- (0,0.0593)
+  (0.55,0.05187) +- (0,0.0193)
+  (0.75,0.03045) +- (0,0.0103) };
+\addlegendentry{$\mathbb{Z}^3$ ($E_g \oplus T_{2g}$ pole)}
+\addplot[color=cE8, mark=*, mark size=2.3pt, thick] coordinates {
+  (0.35,0.01929) (0.55,0.01884) (0.75,0.01832) };
+\addlegendentry{$E_8$ ($H_g(\mathbf{5})$, $W_2$: $+4.9\%$)}
+\addplot[only marks, mark=triangle*, mark size=2.8pt, color=cGr] coordinates {
+  (0.55,0.01861) };
+\addlegendentry{$E_8$ ($W_4$ $C^3$: $+3.6\%$)}
+\addplot[color=black!70, dotted, thick, domain=0.28:0.82] {0.01796};
+\addlegendentry{Cont.~$\Lambda/(12\pi^{3/2})$}
+
+\nextgroupplot[
+  title={(b) Scale scan ($E_8$, unified $W_4$, $k_0=0.55$)},
+  xlabel={spectral cutoff $\Lambda$},
+  ylabel={$Z_{\mathrm{grav}}^{\mathrm{wave}}(\Lambda)$},
+  xmin=0.62, xmax=2.12, ymin=-0.012, ymax=0.058,
+  legend pos=north west,
+  legend style={font=\tiny},
+]
+\addplot[color=cE8, mark=*, mark size=2.3pt, thick] coordinates {
+  (0.70,-0.00440) (0.90,0.00360) (1.00,0.00835)
+  (1.20,0.01861) (1.50,0.03195) (2.00,0.04014) };
+\addlegendentry{$E_8$ $Z_{\mathrm{grav}}^{\mathrm{wave}}$}
+\addplot[color=black!70, dotted, thick, domain=0.65:2.05] {0.014966 * x};
+\addlegendentry{1-flavor $\Lambda/(12\pi^{3/2})$}
+\addplot[color=cZ3, mark=square*, mark size=2.0pt, thick, dashed] coordinates {
+  (0.70,-0.00844) (0.90,-0.00548) (1.00,-0.00292)
+  (1.20,0.00471) (1.50,0.01990) (2.00,0.04197) };
+\addlegendentry{$\mathbb{Z}^3$ (1 dir)}
+\node[font=\tiny, anchor=south east, color=black!75] at (axis cs:2.06,0.045)
+  {doublers ($m_W{\approx}2$)};
+\node[font=\tiny, anchor=south east, align=right, color=cGr] at (axis cs:2.06,-0.010)
+  {$|S''_0|$ local slopes:\\$3.96 \rightarrow 2.59$ (brackets $\Lambda^3$)};
+\end{groupplot}
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,61 @@
+=========================================================================
+Paper 5 Stage 0b [Checkpoint 1]: covariant DEC Wilson-Dirac under a 3D metric
+  canonical D6 subset of E8 -> H3: w_perp = 0.80, R_box = 7.50, R_int = 4.50
+  m_0 = 0.05, r_W = 1.00, R_win = 3.80, h_fd = 1.0e-5, eta = 1.0e-3
+=========================================================================
+
+[geom] E8/H3: V_int = 303, E_int = 1290, 4V = 1212, a_eff = 1.029790, mean coordination = 8.515, build 0.02s
+[geom] Voronoi divergence closure = 2.078e-15
+
+[G1b] flat limit: max |H_W[I] - H_0^(Stage0a)| = 1.144e-16 (scale 3.455e0), threshold 1e-14 (0.01s)
+[G1b] TT metric Hermiticity: max |H - H^dag| = 0.000e0 (rel 0.000e0), threshold 1e-14 (0.01s)
+[G1b] TT unimodularity: max |sqrt(det g) - 1| = 1.110e-16, threshold 1e-14
+
+[eig] E8 free spectrum 1212 x 1212 in 7.50s: residual 9.211e-15, orthonormality 1.688e-14, min |lambda| = 0.514820
+[G2b-1] random SU(2) frame covariance: max |H_W - S^dag H_0 S| = 1.351e-15, threshold 1e-14 (0.02s)
+[G2b-2i] linear Abelian rotation: max |U_spin^mid - S_u^dag S_v| = 1.447e-11, threshold 1e-10 (0.00s)
+[G2b-2i]   note: the connection is built from central differences (h = 1.0e-5);
+[G2b-2i]   the roundoff floor of (f(x+h)-f(x-h))/(2h) is about eps/(2h) = 1.1e-11,
+[G2b-2i]   so 1e-10 is the attainable precision of this gate, not 1e-12
+[G2b-2ii] smooth non-Abelian frame rotation (Lam = 1.20): S''(+omega) = +1.391747e-3, S''(-omega) = +6.719432e-1, ratio = 2.071e-3 (threshold 0.1) (0.62s)
+
+[G3b] small cavity V = 61 (4V = 244): Duhamel S'' = -3.23159456e-1
+[G3b] eps = 1.0e-3: S''_FD = -3.23159436e-1, S''_Duhamel = -3.23159456e-1, rel = 6.271e-8 (threshold 1e-4)
+[G3b] eps = 5.0e-4: S''_FD = -3.23155437e-1, S''_Duhamel = -3.23159456e-1, rel = 1.244e-5 (threshold 1e-4)
+[G3b] small-cavity block total 0.27s
+
+[G2b-3] curved TT connection antisymmetry: max |omega_iab + omega_iba| = 2.341e-11, threshold 1e-10
+
+[G2b-4] packed cos+i sin vs separate phases: S''_packed = -4.00930040e-1, S''_sep = -4.00930040e-1, rel = 4.846e-15, threshold 1e-12
+[v11] E8: n = 1212, N_h(0.55) (W4) = 6.470757e-1
+[v11] E8: sum V W4^2 = 8.556372e0, sum V |grad W4|^2 = 1.082728e1, I_TF(div0) = 3.221674e1, d2V(div0) = -7.264e-2, d2V(comp) = -1.603e-16
+[v11] E8: Lam=0.70 Z_grav=-4.39720e-3 cont=+1.04759e-2 S0=-9.81928e-3 c_shear=-1.14760e-3 c_clean=+2.43461e-4
+[v11] E8:        resid_d=+3.32255e-1 resid_loc=+2.98793e-1 c_clean*I_TF=+7.84352e-3 eta_d=1.1677e2 eta_loc=1.0501e2 eta_sub_glob=1.1402e2 eta_sub_loc=1.0226e2 eta_c=2.4815e1
+[v11] E8: Lam=0.90 Z_grav=+3.59625e-3 cont=+1.34690e-2 S0=-3.34181e-2 c_shear=-3.90564e-3 c_clean=-5.04332e-3
+[v11] E8:        resid_d=+1.10676e0 resid_loc=+8.90604e-1 c_clean*I_TF=-1.62479e-1 eta_d=4.7561e2 eta_loc=3.8272e2 eta_sub_glob=5.4543e2 eta_sub_loc=4.5254e2 eta_c=5.8127e1
+[v11] E8: Lam=1.00 Z_grav=+8.34883e-3 cont=+1.49656e-2 S0=-6.34163e-2 c_shear=-7.41159e-3 c_clean=-1.00528e-2
+[v11] E8:        resid_d=+1.43579e0 resid_loc=+1.06450e0 c_clean*I_TF=-3.23867e-1 eta_d=2.6577e2 eta_loc=1.9704e2 eta_sub_glob=3.2572e2 eta_sub_loc=2.5699e2 eta_c=2.3260e1
+[v11] E8: Lam=1.20 Z_grav=+1.86119e-2 cont=+1.79587e-2 S0=-1.62249e-1 c_shear=-1.89623e-2 c_clean=-2.48502e-2
+[v11] E8:        resid_d=+1.57176e0 resid_loc=+8.33670e-1 c_clean*I_TF=-8.00594e-1 eta_d=1.3051e2 eta_loc=6.9223e1 eta_sub_glob=1.9699e2 eta_sub_loc=1.3570e2 eta_c=1.0735e0
+[v11] E8: Lam=1.50 Z_grav=+3.19496e-2 cont=+2.24484e-2 S0=-3.92496e-1 c_shear=-4.58717e-2 c_clean=-5.59790e-2
+[v11] E8:        resid_d=+4.05159e-1 resid_loc=-8.20540e-1 c_clean*I_TF=-1.80346e0 eta_d=1.9598e1 eta_loc=3.9690e1 eta_sub_glob=1.0683e2 eta_sub_loc=4.7544e1 eta_c=2.2223e1
+[v11] E8: Lam=2.00 Z_grav=+4.01378e-2 cont=+2.99312e-2 S0=-8.26692e-1 c_shear=-9.66172e-2 c_clean=-1.09315e-1
+[v11] E8:        resid_d=-3.07446e0 resid_loc=-4.63552e0 c_clean*I_TF=-3.52177e0 eta_d=1.1837e2 eta_loc=1.7848e2 eta_sub_glob=1.7222e1 eta_sub_loc=4.2882e1 eta_c=4.9403e1
+[v11] E8: log-log slopes over Lam in [0.7,1.5]: |S''_0| p = 5.227, |resid_div0| p = 2.972
+[v11] Z3: n = 1556, N_h(0.55) (W4) = 6.394910e-1
+[v11] Z3: sum V W4^2 = 8.456080e0, sum V |grad W4|^2 = 1.076507e1, I_TF(div0) = 3.332293e1, d2V(div0) = -8.942e-4, d2V(comp) = 9.174e-17
+[v11] Z3: Lam=0.70 Z_grav=-8.43519e-3 cont=+1.04759e-2 S0=-5.53112e-3 c_shear=-6.54100e-4 c_clean=+2.03052e-3
+[v11] Z3:        resid_d=-5.16155e-3 resid_loc=-1.35132e-3 c_clean*I_TF=+6.76628e-2 eta_d=9.5686e-1 eta_loc=2.5051e-1 eta_sub_glob=1.3500e1 eta_sub_loc=1.2794e1 eta_c=1.1746e1
+[v11] Z3: Lam=0.90 Z_grav=-5.48250e-3 cont=+1.34690e-2 S0=-9.62517e-3 c_shear=-1.13825e-3 c_clean=+6.06631e-4
+[v11] Z3:        resid_d=-4.48957e-2 resid_loc=-3.96528e-2 c_clean*I_TF=+2.02147e-2 eta_d=1.2805e1 eta_loc=1.1310e1 eta_sub_glob=1.8571e1 eta_sub_loc=1.7076e1 eta_c=8.7427e1
+[v11] Z3: Lam=1.00 Z_grav=-2.92483e-3 cont=+1.49656e-2 S0=-2.63044e-2 c_shear=-3.11071e-3 c_clean=-2.17984e-3
+[v11] Z3:        resid_d=-1.30568e-1 resid_loc=-1.26060e-1 c_clean*I_TF=-7.26387e-2 eta_d=6.9808e1 eta_loc=6.7397e1 eta_sub_glob=3.0972e1 eta_sub_loc=2.8562e1 eta_c=2.7247e2
+[v11] Z3: Lam=1.20 Z_grav=+4.71004e-3 cont=+1.79587e-2 S0=-1.00042e-1 c_shear=-1.18308e-2 c_clean=-1.33298e-2
+[v11] Z3:        resid_d=-4.59879e-1 resid_loc=-4.57166e-1 c_clean*I_TF=-4.44189e-1 eta_d=1.5268e2 eta_loc=1.5178e2 eta_sub_glob=5.2091e0 eta_sub_loc=4.3084e0 eta_c=3.2115e2
+[v11] Z3: Lam=1.50 Z_grav=+1.99005e-2 cont=+2.24484e-2 S0=-3.09272e-1 c_shear=-3.65739e-2 c_clean=-4.29075e-2
+[v11] Z3:        resid_d=-1.31450e0 resid_loc=-1.31332e0 c_clean*I_TF=-1.42980e0 eta_d=1.0329e2 eta_loc=1.0320e2 eta_sub_glob=9.0607e0 eta_sub_loc=9.1533e0 eta_c=1.0725e2
+[v11] Z3: Lam=2.00 Z_grav=+4.19693e-2 cont=+2.99312e-2 S0=-8.08263e-1 c_shear=-9.55837e-2 c_clean=-1.08941e-1
+[v11] Z3:        resid_d=-3.22347e0 resid_loc=-3.22306e0 c_clean*I_TF=-3.63024e0 eta_d=1.2010e2 eta_loc=1.2009e2 eta_sub_glob=1.5156e1 eta_sub_loc=1.5171e1 eta_c=4.2088e0
+[v11] Z3: log-log slopes over Lam in [0.7,1.5]: |S''_0| p = 5.393, |resid_div0| p = 8.433
+
+[stage 0b v1.2] diagnostic complete, 29.7s

@@ -1,0 +1,1 @@
+Zero-dependency Rust suite of 2 DEC spectral engines for the one-loop spectral action on a 3D E8 -> H3 icosahedral quasicrystal: exact U(1) gauge invariance, the Collins-2004 one-loop isotropy test, induced Einstein gravity a2 with I_h Schur protection, the fixed-lattice diffeomorphism No-Go, and the 3D fermion area law (eta_1/2 = 2.138, kappa_SM = 4.87 l_P).

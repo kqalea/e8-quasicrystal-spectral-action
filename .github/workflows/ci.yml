@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-and-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Toolchain versions
+        run: |
+          rustc --version
+          python3 --version
+
+      - name: Compile both engines (zero crates, zero errors, zero warnings)
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/bin"
+          for f in src/*.rs; do
+            name=$(basename "$f" .rs)
+            echo "::group::rustc $name"
+            rustc -O "$f" -o "$RUNNER_TEMP/bin/$name" 2>&1 | tee "$RUNNER_TEMP/$name.build"
+            if grep -q "^warning" "$RUNNER_TEMP/$name.build"; then
+              echo "::error::$name produced compiler warnings"
+              exit 1
+            fi
+            echo "::endgroup::"
+          done
+
+      # Paper 5's engines emit English only; the paper, the logs and the CI gate all assume it.
+      - name: Engines emit English only
+        run: python3 tools/scan_cjk.py
+
+      # The manuscript's numbers are only as good as their provenance. This gate checks every
+      # headline quantity three ways (log contains it, manuscript literal present, values agree)
+      # and fails on any drift, so a silent edit of the paper or a log cannot pass CI.
+      - name: Every headline number in the manuscript traces to a shipped log
+        run: python3 tools/verify_paper5_numbers.py
+
+      # A missing figure leaves the PDF compiling with a placeholder box, which pdflatex does
+      # not treat as an error. Check the four sources and their PDFs explicitly.
+      - name: Manuscript and its four figures are present
+        run: |
+          set -euo pipefail
+          test -f paper/paper_5.tex
+          test -f paper/paper_5.pdf
+          for f in fig1_gauge_ols_a6 fig2_ergodicity_self_avg fig3_gravity_schur_scaling fig4_fermion_area_kappa; do
+            test -f "paper/figs/$f.tex"
+            test -f "paper/figs/$f.pdf"
+          done
+          echo "manuscript and four figure sources present"

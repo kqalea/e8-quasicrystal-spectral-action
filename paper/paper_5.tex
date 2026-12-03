@@ -1,0 +1,613 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{cite}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!60!black,
+    citecolor=blue!60!black,
+    urlcolor=blue!60!black
+}
+
+\makeatletter
+\g@addto@macro\UrlBreaks{\do\_\do\.\do\-\do\/\do\=}
+\makeatother
+\setlength{\emergencystretch}{3em}
+
+\newcommand{\Ih}{I_h}
+\newcommand{\Oh}{O_h}
+\newcommand{\Zphi}{\mathbb{Z}[\phi]}
+\newcommand{\aeff}{a_{\mathrm{eff}}}
+\newcommand{\kappaSM}{\kappa_{\mathrm{SM}}}
+\newcommand{\lP}{\ell_P}
+\newcommand{\ZYM}{Z_{\mathrm{YM}}}
+\newcommand{\ZYMwave}{Z_{\mathrm{YM}}^{\mathrm{wave}}}
+\newcommand{\Zgrav}{Z_{\mathrm{grav}}}
+\newcommand{\Zgravwave}{Z_{\mathrm{grav}}^{\mathrm{wave}}}
+\newcommand{\Sspec}{S_{\mathrm{spec}}}
+\newcommand{\Uspin}{U_{\mathrm{spin}}}
+\newcommand{\Vtilde}{\widetilde{V}}
+\newcommand{\etadiff}{\eta_{\mathrm{diff}}}
+\newcommand{\etahalf}{\eta_{1/2}^{\mathrm{WD}}}
+\newcommand{\alphahalf}{\alpha_{1/2}^{\mathrm{eff}}}
+
+\title{\textbf{One-Loop Spectral Action, Radiative Isotropy Protection, and Induced Einstein Gravity on a Three-Dimensional Cut-and-Project Icosahedral Quasicrystal}}
+
+\author{
+Yen-Fu Chen\thanks{Corresponding author: \texttt{dev@jecision.com}. ORCID: \texttt{0009-0007-5349-6846}.} \\
+\textit{Jecision Co., Ltd.}
+}
+
+\date{December 3, 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Promoting a discrete three-dimensional lattice from a tree-level geometric regulator to a quantum field-theoretic framework confronts three structural tests: whether ultraviolet Lorentz-violating anisotropy percolates into dimension-four gauge kinetic terms at one loop (Collins et al., 2004), whether metric deformations of the same fermionic spectrum induce an isotropic Einstein--Hilbert action or suffer lattice-split spin-2 mass poles, and how real-space fermionic entanglement modifies induced-gravity spacing calibrations. Building on our companion discrete-exterior-calculus (DEC) lattice field theory (Paper~2), conforming Regge gravity (Paper~3A), and multi-spin entanglement (Paper~3B) studies on the canonical $D_6 \subset E_8 \to H_3$ icosahedral quasicrystal (point group $\Ih$, a spherical $5$-design), we evaluate the exact one-loop spectral action $\Sspec[g, U; \Lambda] = \mathrm{Tr}\,\exp(-H_W[g, U]^2/\Lambda^2)$---which lifts identically to the static $3+1\mathrm{D}$ Euclidean spectral action via $\frac{\Lambda}{2\sqrt{\pi}}\Sspec^{\mathrm{3D}}$---and negative-energy sea projector of a single metric- and gauge-covariant polytopal Voronoi--DEC Wilson--Dirac operator ($V_{\mathrm{int}} = 303\text{--}645$, zero external dependencies, $17$ precision gates). First, in the $U(1)$ gauge sector ($a_4$), exact lattice gauge covariance enforces massless pure-gauge invariance ($|\Delta^{(2)}S| = 1.21\times 10^{-13}$), yields a flat window-subtracted Yang--Mills stiffness $\ZYMwave(k_0) \approx +0.0413 - 0.0062\,k_0^2$, and suppresses one-loop $\ell = 4$ birefringence relative to equal-density $\mathbb{Z}^3$ ($\Oh$) by $2.27\times 10^8\times$ under unbiased $28$-harmonic least-squares de-aliasing ($64$ hemisphere directions at $\Lambda = 1.20$; directional CV reduced $101\times\text{--}3{,}037\times$ across generic $\Lambda \in \{0.8, 1.2\}$ and $1{,}286\times$ at $\Lambda = 2.0$, with exact $\Ih$ orbit invariance to $8.80\times 10^{-14}$). Across eight off-origin spatial windows in an expanded cavity ($R_{\mathrm{int}} = 5.2$), single-center $E_8$ already matches or beats $\mathbb{Z}^3$ ($\mathrm{CV} = 0.1354\%$ vs.~$0.1421\%$), and spatial averaging collapses local aperiodic gradients by $11.2\times$ ($\propto m^{-1.16}$, down to $0.0129\%$) whereas coherent cubic $\ell = 4$ birefringence on $\mathbb{Z}^3$ remains frozen ($0.1399\% \to 0.1418\%$). Second, under unimodular transverse-traceless metric waves $g^{\mathrm{TT}} = \exp(\varepsilon h^{\mathrm{TT}})$ ($a_2$), any fixed-vertex lattice breaks continuous diffeomorphism invariance ($\etadiff \sim 20\text{--}807$) and excites a relevant elastic shear modulus whose local log--log slope relaxes past the infrared cavity gap ($\Delta_{\mathrm{IR}} \approx 0.80$) through $3.96 \to 2.59$, bracketing the $d = 3$ ($\Lambda^3$) dimension. Crucially, whereas $\Oh$ splits spin-2 perturbations into $E_g(\mathbf{2}) \oplus T_{2g}(\mathbf{3})$ with two unequal shear moduli---leaving an uncancelled $1/k_0^2$ pole and $33.9\%\text{--}56.2\%$ directional CV on $\mathbb{Z}^3$---the irreducibility of $H_g(\mathbf{5})$ under $\Ih$ guarantees by Schur's lemma that a single $SO(3)$-isotropic counterterm cancels all five graviton mass components simultaneously, recovering the continuum Dirac Einstein--Hilbert stiffness $\Lambda/(12\pi^{3/2}) = +1.796\times 10^{-2}$ to $+4.9\%$ in the multi-direction $W_2$ scan ($\mathrm{CV} = 0.47\%\text{--}0.73\%$, $50.8\times$ sharper than $\mathbb{Z}^3$; unified ratio $\Zgravwave/(\Lambda^2\ZYMwave) = 0.332$) and to $+3.6\%$ ($+1.861\times 10^{-2}$) under a unified $C^3$ window $W_4$. Finally, the same free operator yields the 3D Wilson--Dirac entanglement coefficient $\alphahalf(E_8) = 0.05761$ ($\alphahalf(E_8)/\alpha_{1/2}(\mathbb{Z}^3) = 0.9421$, matching $s = 0$ and $s = 1$), fixing the UV-doubler-dressed weight $\etahalf = 2.138$ and narrowing Paper~3B's conditional spacing benchmark (pure-matter baseline $\eta_2 = 0$) to $\kappaSM^{\mathrm{WD}} \in [4.73, 4.87]\,\lP$.
+\end{abstract}
+
+\tableofcontents
+\clearpage
+
+% ============================================================================
+\section{Introduction}
+\label{sec:intro}
+% ============================================================================
+
+In three preceding companion papers on the canonical cut-and-project $D_6 \subset E_8 \to H_3$ icosahedral quasicrystal (point group $\Ih = A_5 \times \mathbb{Z}_2$, a spherical $5$-design), we established positive-definite circumcentric Voronoi--Delaunay discrete exterior calculus (DEC) and classical/real-time gauge--Higgs--fermion dynamics (Paper~2~\cite{Paper2}), conforming $P_1 \to \text{Schlaefli Regge}$ gravity and GW250114 near-horizon echo screening (Paper~3A~\cite{Paper3A}), and multi-spin entanglement area laws alongside continuum UV-universality audits of one-loop black-hole entropy (Paper~3B~\cite{Paper3B}). Those studies left open three foundational quantum-loop and real-space questions that directly determine how far a non-periodic quasicrystal regulator can bridge gauge theory and gravity:
+
+\begin{enumerate}
+    \item \textbf{One-loop radiative percolation (Collins et al., 2004~\cite{Collins2004})}: Tree-level scalar and gauge dispersions on $E_8 \to H_3$ suppress leading rotational breaking from $\ell = 4$ to $\ell = 6$ ($O(k^4)$). However, a one-loop fermionic vacuum polarization integrates over the entire ultraviolet (UV) lattice spectrum, including heavy Wilson doublers and short-distance aperiodic links. Does $\Ih$ symmetry continue to forbid $\ell = 2, 4$ birefringence in the induced dimension-four Yang--Mills kinetic term $\frac{1}{4}\ZYM F_{\mu\nu}^2$ at one loop, and do off-origin local coordination fluctuations self-average across space?
+    \item \textbf{Single-operator induced Einstein gravity ($a_2$) vs.~fixed-lattice diffeomorphism breaking}: In both Sakharov's induced gravity~\cite{Sakharov1967,Visser2002} and the Chamseddine--Connes spectral action~\cite{ChamseddineConnes1997,ChamseddineConnes2008}, a single covariant Dirac spectrum generates both the Yang--Mills action ($a_4$) and the Einstein--Hilbert action ($a_2 \propto \int\sqrt{g}R$). On a fixed-vertex discrete lattice, however, the underlying mesh acts as an elastic background medium (cf.~world-crystal and Lorentz-violating massive gravity~\cite{Kleinert1989,Rubakov2004}), inevitably inducing a relevant $\Lambda^3$ shear modulus / Fierz--Pauli mass term. What distinguishes the cubic group $\Oh$ ($\mathbb{Z}^3$) from the icosahedral group $\Ih$ ($E_8 \to H_3$) in renormalizing this spin-2 UV mass?
+    \item \textbf{Real-space 3D fermionic entanglement area law ($\eta_{1/2}$)}: Paper~3B~\cite{Paper3B} showed that the dominant systematic uncertainty in the conditional induced-gravity spacing calibration $\kappaSM = \aeff/\lP$ comes from the unmeasured $90$ real fermionic degrees of freedom of the Standard Model ($\eta_{1/2} \in [0.5, 2.0] \implies \kappaSM^{(D_6)} \in [2.80, 4.73]\,\lP$). Evaluating the negative-energy sea projector of the same free 3D Wilson--Dirac operator directly measures $\alphahalf$ on both $E_8 \to H_3$ and $\mathbb{Z}^3$.
+\end{enumerate}
+
+Remarkably, all three questions can be answered from a \emph{single} exact diagonalization of one covariant polytopal Voronoi--DEC Wilson--Dirac Hamiltonian $H_W[g, U]$ on the $E_8 \to H_3$ complex (and its equal-density $\mathbb{Z}^3$ control), using exact Duhamel spectral second variations with zero pulling triangulation and zero external libraries. Doing so yields an asymmetric set of exact protections and sharp no-go boundaries, highlighted by an original representation-theoretic result: because the five-dimensional traceless-symmetric spin-2 representation $H_g(\mathbf{5})$ is \emph{strictly irreducible} under $\Ih$---whereas $\Oh$ splits $\mathbf{5} \to E_g(\mathbf{2}) \oplus T_{2g}(\mathbf{3})$ into two inequivalent shear moduli---Schur's lemma guarantees that a single $SO(3)$-isotropic counterterm removes all five UV graviton mass components on $E_8 \to H_3$, cleanly isolating the continuum one-loop Einstein--Hilbert stiffness to $+3.6\%\text{--}+4.9\%$ while $\mathbb{Z}^3$ suffers an uncancelled $1/k_0^2$ pole with $34\%\text{--}56\%$ directional anisotropy.
+
+\paragraph{Explicit Scope and Non-Claims.}
+Maintaining the discipline of Papers~2--3B, we state five explicit boundaries up front:
+\begin{itemize}
+    \item \textbf{One-loop background-field effective action}: Both $U_e \in U(1)$ and $g_{ij}(\mathbf{x})$ are classical background probe fields; we compute the exact one-loop fermionic spectral action $\Sspec[g, U; \Lambda] = \mathrm{Tr}\,\exp(-H_W[g, U]^2/\Lambda^2)$ (and its exact static $3+1\mathrm{D}$ Euclidean lift), not a non-perturbative dynamical quantum-gravity path integral.
+    \item \textbf{Directional isotropy vs.~cross-species limiting speeds}: The $\Ih$ $5$-design protects \emph{intra-sector directional isotropy} (eliminating $\ell = 2, 4$ tensor splitting) at one loop. In a non-supersymmetric multi-species theory, relative scalar normalization of limiting speeds across distinct fields remains sensitive to the UV cutoff shape and still requires a single isotropic renormalization per species.
+    \item \textbf{Fixed-lattice diffeomorphism boundary}: Whereas $U(1)$ gauge invariance is exact at finite spacing ($M_\gamma \equiv 0$), a fixed-vertex mesh breaks continuous diffeomorphisms and necessarily generates a relevant $\Lambda^3$ elastic shear modulus ($\etadiff \gg 1$ prior to counterterm subtraction). Our result is a sharp structural theorem: $\Ih$ reduces the spin-2 UV counterterm structure from two rotation-breaking moduli ($\Oh$) to a single $SO(3)$-invariant scalar modulus.
+    \item \textbf{Vector-like 3D Wilson--Dirac and UV doublers}: At $r_W = 1.0$, the 3D Wilson--Dirac spectrum contains seven heavy doubler branches ($m_W \sim 2 r_W\text{--}6 r_W$). These doublers quantitatively explain both the rise of $\Zgrav(\Lambda)$ above the single-flavor continuum curve for $\Lambda \ge 1.5$ and the UV-doubler-dressed entanglement weight $\etahalf = 2.138$. Chiral $SU(2)_L$ gauge coupling and overlap/Ginsparg--Wilson fermions are outside the scope of this work.
+    \item \textbf{Pure polytopal Voronoi--DEC geometry}: Unlike Paper~3A's Regge triangulation, no Delaunay pulling subdivision is introduced anywhere in this paper, eliminating pulling-injected $\ell = 2$ quadrupole artifacts by construction.
+\end{itemize}
+
+% ============================================================================
+\section{Covariant Voronoi--DEC Wilson--Dirac Operator and Exact Duhamel Perturbation}
+\label{sec:operator}
+% ============================================================================
+
+\subsection{Polytopal Voronoi--DEC Complex ($D_6 \subset E_8 \to H_3$ vs.~Equal-Density $\mathbb{Z}^3$)}
+
+Following Paper~2~\cite{Paper2}, we generate the canonical $D_6 \subset E_8 \to H_3$ point cloud over $\Zphi$ at perpendicular acceptance width $w_\perp = 0.80$, normalized to asymptotic unit number density $\rho_{\mathrm{raw}} = \frac{16\pi}{15\sqrt{5}} w_\perp^3$, paired with an equal-density integer cubic control $\mathbb{Z}^3$. Exact 3D half-space Voronoi clipping builds the dual cell volume $\star_0(u) = V_u > 0$ and dual-face-to-edge conductance $\star_1(uv) = A_{uv} / |\mathbf{x}_v - \mathbf{x}_u| > 0$~\cite{Hirani2003}. Because every interior Voronoi cell closes identically ($\sum_{v \sim u} A_{uv}\hat{\mathbf{n}}_{uv} = \mathbf{0}$, verified to $2.08\times 10^{-15}$ on $E_8$ and $0.0$ on $\mathbb{Z}^3$), the dual $1$-form $\mathbf{A}_{uv} \equiv \star_1(uv)(\mathbf{x}_v - \mathbf{x}_u) = A_{uv}\hat{\mathbf{n}}_{uv}$ obeys the exact discrete divergence/metric-completeness identity
+\begin{equation}
+\frac{1}{2}\sum_{v \sim u} \star_1(uv)\,(x_v^i - x_u^i)(x_v^j - x_u^j) = V_u\,\delta^{ij}.
+\label{eq:voronoi_identity}
+\end{equation}
+We use two spherical cavities:
+\begin{itemize}
+    \item \textbf{Canonical cavity ($R_{\mathrm{box}} = 7.50$, $R_{\mathrm{int}} = 4.50$)}: $E_8$ has $1{,}727$ ambient sites, $V_{\mathrm{int}} = 303$ interior sites ($4V = 1{,}212$), $E_{\mathrm{int}} = 1{,}290$ interior edges, mean coordination $8.515$, and local spacing $\aeff = \langle V_u\rangle^{1/3} = 1.029790$ ($\aeff^2 = 1.060468$; $\star_0 \in [0.813, 1.918]$, $\star_1 \in [0.071, 1.656]$). Equal-density $\mathbb{Z}^3$ has $1{,}791$ ambient sites, $V_{\mathrm{int}} = 389$ ($4V = 1{,}556$), $E_{\mathrm{int}} = 960$, mean coordination $4.936$, and exact unit cells ($\max|\star_0 - 1| = 1.11\times 10^{-16}$, $\max|\star_1 - 1| = 0.0$).
+    \item \textbf{Expanded ergodicity cavity ($R_{\mathrm{box}} = 8.20$, $R_{\mathrm{int}} = 5.20$)}: $E_8$ has $V_{\mathrm{int}} = 645$ ($4V = 2{,}580$, divergence closure $2.62\times 10^{-15}$) and $\mathbb{Z}^3$ has $V_{\mathrm{int}} = 619$ ($4V = 2{,}476$, closure $0.0$), providing a $\ge 1.50\,a$ buffer around off-origin windows of radius $R_{\mathrm{win}} = 3.00$ displaced by $|\mathbf{x}_c| = 0.70$.
+\end{itemize}
+
+\subsection{Metric- and Gauge-Covariant 3D Wilson--Dirac Operator $H_W[g, U]$}
+
+Let $g_{ij}(\mathbf{x})$ be a smooth 3D Riemannian metric equal to $\delta_{ij}$ outside a radial window $r \ge R_{\mathrm{win}}$, and let $U_{uv} = \exp(i A_{uv}) \in U(1)$ be a real gauge link on each interior edge $(u, v)$. At every vertex $u$, cyclic Jacobi diagonalization of $\delta g(\mathbf{x}_u) \equiv g(\mathbf{x}_u) - I_3$ yields the cancellation-free symmetric dreibein $e_{ai}(\mathbf{x}_u) = (g^{1/2})_{ai}$, inverse dreibein $e_a{}^i(\mathbf{x}_u) = (g^{-1/2})_{ai}$, volume density $\sqrt{g_u} = (\det g(\mathbf{x}_u))^{1/2}$, and covariant cell volume $\Vtilde_u = \sqrt{g_u}\,V_u$. Raising local frame indices with $\delta^{ab}$, we denote $e^a{}_j \equiv \delta^{ab} e_{bj} = (g^{1/2})_{aj}$ and $(e^{-1})^j{}_c \equiv e_c{}^j = (g^{-1/2})_{jc}$. Working in the $\Vtilde$-orthonormal spinor basis $\tilde{\psi}_u = \Vtilde_u^{1/2}\psi_u$ with standard Dirac matrices $\beta = \mathrm{diag}(1,1,-1,-1)$ and $\alpha^a = \bigl(\begin{smallmatrix} 0 & \sigma^a \\ \sigma^a & 0 \end{smallmatrix}\bigr)$, the full covariant Hamiltonian $H_W[g, U] = H_{\mathrm{kin}}[g, U] + H_{\mathrm{wil}}[g, U]$ is assembled from three blocks:
+
+\begin{enumerate}
+    \item \textbf{Unitary Levi-Civita spin connection $\Uspin(u, v) \in SU(2) \oplus SU(2)$}: At each edge midpoint $\mathbf{x}_{\mathrm{mid}} = \frac{1}{2}(\mathbf{x}_u + \mathbf{x}_v)$, we compute $\partial_i (e^{-1})^j{}_c$ and $\partial_i g_{kl}$ via central finite differences ($h_{\mathrm{fd}} = 10^{-5}$), form the Christoffel symbols $\Gamma^k_{ij}$ of $g_{ij}$, and evaluate the torsion-free Levi-Civita connection from the vielbein postulate
+    \begin{equation}
+    \omega_i{}^a{}_c = e^a{}_j\,\partial_i(e^{-1})^j{}_c + \Gamma^k_{ij}\,e^a{}_k\,(e^{-1})^j{}_c.
+    \label{eq:spin_conn}
+    \end{equation}
+    Defining the edge rotation vector $w_{uv,c} \equiv -\frac{1}{2}\epsilon_{abc}\,\omega_i{}^a{}_b(\mathbf{x}_{\mathrm{mid}})(x_v^i - x_u^i)$ (sign locked to machine precision by exact frame covariance $\Uspin(u,v) = S_u^\dagger S_v$), the block-diagonal parallel transporter is $\Uspin(u, v) = \mathrm{diag}(u_2, u_2)$ with $u_2 = \cos(\frac{|\mathbf{w}|}{2})I_2 + i\,\frac{\sin(|\mathbf{w}|/2)}{|\mathbf{w}|}\,\mathbf{w}\cdot\boldsymbol{\sigma}$, guaranteeing exact unitarity and $\Uspin(v, u) = \Uspin(u, v)^\dagger$. Let $\mathcal{U}_{uv} \equiv U_{uv}\,\Uspin(u, v)$.
+    \item \textbf{Symmetrized 1-hop covariant Dirac kinetic block}: Because $[\alpha^a, \Uspin] \neq 0$, placing both endpoint dreibeins on the same side of $\Uspin$ would break both Hermiticity and local $SO(3)$ frame covariance at $O(\varepsilon)$. Left--right symmetrization restores both exactly:
+    \begin{equation}
+    (H_{\mathrm{kin}}[g, U])_{uv} = -\frac{i\,\star_1(uv)}{2\sqrt{\Vtilde_u \Vtilde_v}}\,(x_v^i - x_u^i)\,\frac{1}{2}\Big[\sqrt{g_u}\,e_a{}^i(u)\,\alpha^a\,\mathcal{U}_{uv} + \mathcal{U}_{uv}\,\sqrt{g_v}\,e_a{}^i(v)\,\alpha^a\Big].
+    \label{eq:h_kin}
+    \end{equation}
+    By Eq.~\eqref{eq:voronoi_identity}, Eq.~\eqref{eq:h_kin} captures all six metric components---including off-diagonal shears $h_{xy}$ even on purely axial $\mathbb{Z}^3$ edges---with zero directional bias.
+    \item \textbf{Covariant Wilson block with zero-mean 2-hop metric correction}: Naively rescaling $\star_1(uv)$ by $\hat{\mathbf{n}}^{\mathsf{T}}g^{-1}\hat{\mathbf{n}}$ loses $3/5$ of traceless metric amplitude on isotropic shells and misses $h_{xy}$ completely on $\mathbb{Z}^3$. Instead, letting $\Delta_u^{ij} \equiv \sqrt{g_u}\,g^{ij}(\mathbf{x}_u) - \delta^{ij}$ (strictly zero for $r_u \ge R_{\mathrm{win}}$) and defining the zero-mean cell covariant derivative
+    \begin{equation}
+    (\mathcal{D}_i\psi)_u \equiv \frac{1}{2 V_u}\sum_{v \sim u,\; v \in V_{\mathrm{int}}} \star_1(uv)\,(x_v^i - x_u^i)\,\Big(\mathcal{U}_{uv}\psi_v - \psi_u\Big),
+    \label{eq:cell_deriv}
+    \end{equation}
+    which annihilates flat constant spinors pointwise even near cavity boundaries ($(\mathcal{D}_i\mathbf{1})_u \equiv \mathbf{0}$), we form the Wilson operator
+    \begin{equation}
+    H_{\mathrm{wil}}[g, U] = \Vtilde^{-1/2}\!\left(K_{\mathrm{DEC}}^{\mathrm{flat}}[\mathcal{U}] + \frac{r_W}{2}\sum_{u \in V_{\mathrm{int}}} V_u\,\mathcal{D}_i^\dagger(u)\,\Delta_u^{ij}\,\mathcal{D}_j(u)\right)\!\beta\,\Vtilde^{-1/2} + m_0\beta,
+    \label{eq:h_wil}
+    \end{equation}
+    which is strictly Hermitian since $[\beta, \mathcal{U}_{uv}] = 0$ (block-diagonal $\Uspin = \mathrm{diag}(u_2, u_2)$ commutes with $\beta = \mathrm{diag}(I_2, -I_2)$), where $(K_{\mathrm{DEC}}^{\mathrm{flat}}[\mathcal{U}])_{uu} = \frac{r_W}{2}\sum_{v \sim u}^{\mathrm{all}}\star_1(uv) I_4$ (Dirichlet exterior $\psi_{v\notin V_{\mathrm{int}}} = 0$) and $(K_{\mathrm{DEC}}^{\mathrm{flat}}[\mathcal{U}])_{uv} = -\frac{r_W}{2}\star_1(uv)\,\mathcal{U}_{uv}$. We lock $m_0 = 0.05$ and $r_W = 1.00$ throughout. At $g_{ij} = \delta_{ij}$, $\Delta_u^{ij} \equiv 0$, $\Uspin = I_4$, and $H_W[\delta, U]$ reduces bit-for-bit to the pure-gauge operator $H_W[U]$ (and on a periodic $\mathbb{Z}^3$ torus to the exact Wilson--Dirac Bloch dispersion $H(\mathbf{k}) = \beta[m_0 + r_W\sum_j(1 - \cos k_j)] + \sum_j \alpha_j \sin k_j$, verified to $1.11\times 10^{-15}$).
+\end{enumerate}
+
+\subsection{Spectral Action, Exact Static $3+1\mathrm{D}$ Euclidean Lift, and Duhamel Perturbation}
+
+We define the discrete 3D Gaussian spectral action at cutoff scale $\Lambda > 0$ as
+\begin{equation}
+\Sspec^{\mathrm{3D}}[g, U; \Lambda] \equiv \mathrm{Tr}\,F_\Lambda\!\left(H_W[g, U]\right), \qquad
+F_\Lambda(\lambda) \equiv \exp\!\left(-\frac{\lambda^2}{\Lambda^2}\right).
+\label{eq:s_spec}
+\end{equation}
+\paragraph{Exact lift to the static $3+1\mathrm{D}$ Euclidean spectral action.}
+Crucially, Eq.~\eqref{eq:s_spec} is not merely a 3D toy functional: it is \emph{identically} proportional to the physical $3+1\mathrm{D}$ Euclidean spectral action on $\mathcal{M}_3 \times \mathbb{R}_\tau$ for any static ($\tau$-independent) spatial background $(g_{ij}(\mathbf{x}), U_e)$. Introducing the Hermitian chiral matrix $\Gamma_4 \equiv -i\beta\gamma_5 = \bigl(\begin{smallmatrix} 0 & -i I_2 \\ i I_2 & 0 \end{smallmatrix}\bigr)$, which satisfies $\Gamma_4^2 = I_4$, $\{\Gamma_4, \alpha^a\} = \{\Gamma_4, \beta\} = 0$, and $[\Gamma_4, \mathcal{U}_{uv}] = 0$, we have the \emph{exact discrete anticommutation identity} $\{\Gamma_4, H_W[g, U]\} \equiv 0$ at finite spacing, non-zero $m_0$, and arbitrary curved $(g, U)$. Consequently, the $3+1\mathrm{D}$ Hermitian Euclidean Dirac operator $D_{\mathrm{4D}}[g, U] \equiv -i\Gamma_4\partial_\tau + H_W[g, U]$ squares exactly to $D_{\mathrm{4D}}^2 = -\partial_\tau^2 + H_W[g, U]^2$, and integrating over continuous Euclidean frequency $\omega_\tau$ yields
+\begin{equation}
+\frac{1}{L_\tau}\,\mathrm{Tr}_{\mathrm{4D}}\,e^{-D_{\mathrm{4D}}[g, U]^2/\Lambda^2}
+= \left(\int_{-\infty}^{\infty}\frac{\mathrm{d}\omega_\tau}{2\pi}\,e^{-\omega_\tau^2/\Lambda^2}\right)\mathrm{Tr}_{\mathrm{3D}}\,e^{-H_W[g, U]^2/\Lambda^2}
+= \frac{\Lambda}{2\sqrt{\pi}}\,\Sspec^{\mathrm{3D}}[g, U; \Lambda].
+\label{eq:4d_lift}
+\end{equation}
+Multiplying our 3D continuum targets by $\frac{\Lambda}{2\sqrt{\pi}}$ immediately recovers the standard 4D one-loop Dirac coefficients---dimensionless Yang--Mills stiffness $Z_{\mathrm{YM}}^{\mathrm{4D}} = \frac{1}{6\pi^2}$ and quadratic Einstein--Hilbert stiffness $Z_{\mathrm{grav}}^{\mathrm{4D}} = \frac{\Lambda^2}{24\pi^2}$---while leaving every directional anisotropy ratio, diffeomorphism ratio $\etadiff$, and unified coupling ratio $\Zgrav/(\Lambda^2\ZYM)$ identically unchanged. We henceforth drop the $\mathrm{3D}$ superscript on $\Sspec$.
+
+For any smooth one-parameter deformation $H(\varepsilon) = H_0 + \varepsilon H_1 + \frac{1}{2}\varepsilon^2 H_2 + O(\varepsilon^3)$ around the free operator $H_0 = H_W[\delta, 1] = V\,\mathrm{diag}(\lambda_m)\,V^\dagger$, the exact second variation is given by the Duhamel formula
+\begin{equation}
+S'' \equiv \left.\frac{\mathrm{d}^2}{\mathrm{d}\varepsilon^2}\Sspec(\varepsilon)\right|_{\varepsilon=0}
+= \sum_{m=1}^{4V} F_\Lambda'(\lambda_m)\,\langle m|H_2|m\rangle + \sum_{m, n=1}^{4V} g_\Lambda[\lambda_m, \lambda_n]\,\big|\langle m|H_1|n\rangle\big|^2,
+\label{eq:duhamel}
+\end{equation}
+with divided difference $g_\Lambda[a, b] = (F_\Lambda'(a) - F_\Lambda'(b))/(a - b)$ and diagonal limit $g_\Lambda[a, a] = F_\Lambda''(a)$ for $|a - b| \le 10^{-10}$. Only a \emph{single} complex Hermitian Householder--QL eigendecomposition of $H_0$ is required per lattice (residual $9.21\times 10^{-15}$ on $E_8$, $1.12\times 10^{-14}$ on $\mathbb{Z}^3$; free $E_8$ spectrum $\lambda \in [-5.106139, +5.106139]$, $\min|\lambda| = 0.514820$, lowest bulk shell $|\lambda| \approx 0.8023\text{--}0.8930$). In the gauge sector, $H_1 = i A \odot H_0$ and $H_2 = -A^2 \odot H_0$ are analytic; in the metric sector, $H_1 = (H(+\eta) - H(-\eta))/(2\eta)$ and $H_2 = (H(+\eta) - 2 H_0 + H(-\eta))/\eta^2$ at $\eta = 10^{-3}$ require only two sparse assemblies per probe.
+
+To eliminate standing-wave ripples without doubling $O(N^3)$ matrix transforms, we combine $\cos$ and $\sin$ quadratures into one complex matrix $M^{(+)} = H_1^{(\cos)} + i H_1^{(\sin)}$ and $B^{(+)} = V^\dagger M^{(+)} V$. Because the cross term $2\,\mathrm{Im}(\langle m|H_1^{(\cos)}|n\rangle\langle n|H_1^{(\sin)}|m\rangle)$ is antisymmetric under $m \leftrightarrow n$ while $g_\Lambda[\lambda_m, \lambda_n]$ is symmetric,
+\begin{equation}
+\sum_{m,n} g_\Lambda[\lambda_m, \lambda_n]\!\left(\big|B_{mn}^{(\cos)}\big|^2 + \big|B_{mn}^{(\sin)}\big|^2\right)
+= \sum_{m,n} g_\Lambda[\lambda_m, \lambda_n]\,\big|B_{mn}^{(+)}\big|^2
+\label{eq:packed_id}
+\end{equation}
+holds identically (verified to $1.56\times 10^{-14}$ in the gauge engine and $4.85\times 10^{-15}$ in the metric engine), cutting scan time in half alongside active-row restriction and branchless structure-of-arrays FMA contractions. Table~\ref{tab:gates} lists all $17$ self-consistency gates enforced across our two zero-dependency Rust engines.
+
+\begin{table}[t]
+\centering
+\caption{Complete inventory of all $17$ precision self-consistency gates across our two zero-dependency Rust engines (\texttt{stage0a}: G1--G9; \texttt{stage0b} \texttt{v1.2}: G1b--G4b; both compiling with \texttt{rustc -O} at $0$ errors and $0$ warnings).}
+\label{tab:gates}
+\vspace{4pt}
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lllcc@{}}
+\toprule
+Gate & Engine & Audited Quantity & Measured Value ($E_8$ / Control) & Threshold \\
+\midrule
+\textbf{G1}    & \texttt{stage0a} & Voronoi divergence closure ($R_{\mathrm{int}}=4.5$ / $5.2$) & $2.08\times 10^{-15}$ / $2.62\times 10^{-15}$ ($\mathbb{Z}^3$: $0.0$) & $< 10^{-14}$ \\
+\textbf{G2}    & \texttt{stage0a} & Free operator Hermiticity $\|H_0 - H_0^\dagger\|_{\max}$ & $0.000$ ($\mathbb{Z}^3$: $0.000$) & $< 10^{-14}$ \\
+\textbf{G3}    & \texttt{stage0a} & Exact random $U(1)$ gauge covariance $\|H[U^g] - G H_0 G^\dagger\|$ & $0.000$ ($\mathbb{Z}^3$: $0.000$) & $< 10^{-13}$ \\
+\textbf{G4}    & \texttt{stage0a} & Periodic $4^3$ torus Bloch plane-wave / analytic spectrum & $1.11\times 10^{-15}$ / $2.93\times 10^{-14}$ & $< 10^{-13}$ / $10^{-12}$ \\
+\textbf{G5}    & \texttt{stage0a} & Pure-gauge $S''[A_{\mathrm{pure}}]$ ($H_2 = -7.505$, $H_1 = +7.505$) & $+1.21\times 10^{-13}$ (rel $8.05\times 10^{-15}$) & $< 10^{-12}$ \\
+\textbf{G6}    & \texttt{stage0a} & Small-cavity ($V=61$) FD vs.~Duhamel ($\varepsilon = 10^{-3}, 5\times 10^{-4}$) & $1.49\times 10^{-6}$ / $2.90\times 10^{-6}$ & $< 10^{-4}$ \\
+\textbf{G7}    & \texttt{stage0a} & Packed $\cos + i\sin$ / active-row equivalence & $1.56\times 10^{-14}$ / $0.000$ & $< 10^{-12}$ \\
+\textbf{G8}    & \texttt{stage0a} & Eigensolver residual / orthonormality ($4V = 1{,}212$ / $1{,}556$) & $9.21\times 10^{-15}$ / $1.69\times 10^{-14}$ & $< 10^{-13}$ \\
+\textbf{G9}    & \texttt{stage0a} & $7$-dir $\Ih$ orbit invariance of $\ZYM$ ($k_0=0.55$, $\Lambda=1.20$) & $\mathbf{8.80\times 10^{-14}}$ ($\mathbb{Z}^3$: $5.59\times 10^{-3}$) & $< 10^{-12}$ \\
+\midrule
+\textbf{G1b}   & \texttt{stage0b} & Flat limit $\|H_W[I] - H_0\|$ / TT Hermiticity / $|\sqrt{\det g}-1|$ & $1.14\times 10^{-16}$ / $0.000$ / $1.11\times 10^{-16}$ & $< 10^{-14}$ \\
+\textbf{G2b-1} & \texttt{stage0b} & Exact random non-Abelian $SU(2)$ frame covariance & $1.35\times 10^{-15}$ & $< 10^{-14}$ \\
+\textbf{G2b-2i}& \texttt{stage0b} & Linear Abelian midpoint $\max|\Uspin^{\mathrm{mid}} - S_u^\dagger S_v|$ & $1.45\times 10^{-11}$ (FD floor $1.1\times 10^{-11}$) & $< 10^{-10}$ \\
+\textbf{G2b-2ii}& \texttt{stage0b}& Smooth non-Abelian frame rotation $S''(+\omega)/S''(-\omega)$ & $2.07\times 10^{-3}$ ($483\times$ suppression) & $\le 0.1$ \\
+\textbf{G2b-3} & \texttt{stage0b} & Curved TT connection antisymmetry $\max|\omega_{iab}+\omega_{iba}|$ & $2.34\times 10^{-11}$ (locks $\Gamma^k_{ij}$ term) & $< 10^{-10}$ \\
+\textbf{G2b-4} & \texttt{stage0b} & Metric packed $\cos + i\sin$ vs.~separate phases & $4.85\times 10^{-15}$ & $< 10^{-12}$ \\
+\textbf{G3b}   & \texttt{stage0b} & Small-cavity ($V=61$) metric FD vs.~Duhamel ($\varepsilon = 10^{-3}, 5\times 10^{-4}$) & $6.27\times 10^{-8}$ / $1.24\times 10^{-5}$ & $< 10^{-4}$ \\
+\textbf{G4b}   & \texttt{stage0b} & $7$-dir $\Ih$ orbit invariance of $\Zgrav$ ($\eta=10^{-3}$ FD floor) & $\mathbf{2.59\times 10^{-5}}$ ($\mathbb{Z}^3$: $2.42\times 10^{-1}$) & $< 10^{-4}$ \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+% ============================================================================
+\section{Gauge Sector ($a_4$): One-Loop Collins Audit and Spatial Ergodicity}
+\label{sec:gauge}
+% ============================================================================
+
+\subsection{Pure-Gauge Masslessness and Window-Subtracted Yang--Mills Stiffness}
+
+To probe the one-loop induced gauge kinetic term without boundary contamination, we apply localized transverse magnetic plane waves of wavenumber $k_0 \in \{0.35, 0.55, 0.75\}$ and polarization $\hat{\boldsymbol{\varepsilon}} \in \{\hat{\boldsymbol{\varepsilon}}_1, \hat{\boldsymbol{\varepsilon}}_2\} \perp \hat{\mathbf{k}}$ inside a radial window $W(r) = \cos^2(\frac{\pi r}{2 R_{\mathrm{win}}})$ ($R_{\mathrm{win}} = 3.80$):
+\begin{equation}
+A_{uv}(\hat{\mathbf{k}}, \hat{\boldsymbol{\varepsilon}}) = W(r_{\mathrm{mid}})\,\big[\hat{\boldsymbol{\varepsilon}}\cdot(\mathbf{x}_v - \mathbf{x}_u)\big]\,\{\cos, \sin\}(\mathbf{k}\cdot\mathbf{x}_{\mathrm{mid}}),
+\qquad
+N_B(k_0) \equiv k_0^2 \sum_{u \in V_{\mathrm{int}}} V_u\,W(r_u)^2.
+\label{eq:gauge_wave}
+\end{equation}
+Averaging the $\cos + \sin$ packed sum over both transverse polarizations gives the raw stiffness $\ZYM^{\mathrm{raw}}(\hat{\mathbf{k}}, k_0) = \frac{1}{2}(S''_{\hat{\boldsymbol{\varepsilon}}_1} + S''_{\hat{\boldsymbol{\varepsilon}}_2})/N_B(k_0)$.
+
+Two exact physical checks emerge immediately. First, for a random pure-gauge link $A_{uv} = \chi_u - \chi_v$ (Gate~G5), the diamagnetic $H_2$ term ($-7.505264$) and paramagnetic $H_1$ term ($+7.505264$) cancel to $+1.208\times 10^{-13}$ (relative $8.05\times 10^{-15}$), enforcing exact photon masslessness at one loop. Second, $\ZYM^{\mathrm{raw}}$ decreases with $k_0$ ($+0.2334 \to +0.1175 \to +0.0798$ on $E_8$ at $\Lambda = 1.20$) solely because the $k_0 = 0$ windowed vector potential $\mathbf{A}_0(\mathbf{x}) = W(r)\hat{\boldsymbol{\varepsilon}}$ is \emph{not} pure gauge: its envelope carries a non-zero curl magnetic field $\mathbf{B}_{\mathrm{win}} = \nabla W(r) \times \hat{\boldsymbol{\varepsilon}}$, generating a $k_0$-independent positive background $S''_0(\Lambda)$ ($+0.490649$ on $E_8$, $+0.493179$ on $\mathbb{Z}^3$ at $\Lambda = 1.20$). Subtracting $S''_0(\Lambda)$ isolates the pure propagating-wave stiffness
+\begin{equation}
+\ZYMwave(\hat{\mathbf{k}}, k_0) \equiv \frac{\frac{1}{2}\sum_{a=1,2} S''[\hat{\boldsymbol{\varepsilon}}_a, \mathbf{k}] - S''_0(\Lambda)}{N_B(k_0)}.
+\label{eq:zym_wave}
+\end{equation}
+Across $k_0 = 0.35, 0.55, 0.75$ ($\Lambda = 1.20$), $\ZYMwave$ flattens cleanly to $+0.04051 \to +0.03937 \to +0.03778$ on $E_8$ (and $+0.03726 \to +0.03612 \to +0.03453$ on $\mathbb{Z}^3$), obeying $\ZYMwave(k_0) \approx +0.04128 - 0.0062\,k_0^2$ on $E_8$ (slope $-0.0062\,k_0^2$ on $\mathbb{Z}^3$). The $k_0^2 \to 0$ intercept $+0.0413$ tracks the 3D continuum Schwinger/Connes Dirac coefficient $Z_{\mathrm{YM}}^{\mathrm{cont}}(\Lambda) = \frac{1}{3\pi^{3/2}\Lambda} = +0.0499$ (lifting via Eq.~\eqref{eq:4d_lift} to the 4D dimensionless value $\frac{1}{6\pi^2}$; reduced $\sim 17\%$ by finite-cavity and Wilson-mass effects), while the $-0.0062\,k_0^2$ slope directly resolves the next higher-derivative $a_6$ ($F_{\mu\nu}\Box F^{\mu\nu}/\Lambda^2$) spectral-action term shared by both lattices (Figure~\ref{fig:gauge_ols}(b)).
+
+\subsection{Unbiased $28$-Harmonic OLS De-Aliasing and $\Lambda$-Scan ($2.27\times 10^8\times$ $\ell = 4$ Suppression)}
+
+Because $\ZYM(\hat{\mathbf{k}}) = \ZYM(-\hat{\mathbf{k}})$ is even under inversion, we sample $N = 64$ upper-hemisphere Fibonacci directions ($k_0 = 0.55$, plus $24$ directions at $k_0 = 0.35, 0.75$) and expand the normalized fluctuation $f(\hat{\mathbf{k}}) \equiv \ZYM(\hat{\mathbf{k}})/\langle\ZYM\rangle - 1$ simultaneously onto the $28$ real even spherical harmonics $Y_{\ell m}$ ($\ell = 0, 2, 4, 6$). Solving the well-conditioned normal equations ($\mathrm{cond} = 0.92$, $64 > 2 \times 28$) yields unbiased harmonic amplitudes
+\begin{equation}
+A_\ell^{\mathrm{OLS}} = \sqrt{\frac{1}{4\pi}\sum_{m=-\ell}^{\ell} c_{\ell m}^2}, \qquad (\ell = 2, 4, 6),
+\label{eq:ols_amp}
+\end{equation}
+which eliminates the $6.2\%$ finite-sample $\ell = 6 \to \ell = 4$ quadrature aliasing present in naive Legendre sums (Table~\ref{tab:gauge_ols}, Figure~\ref{fig:gauge_ols}(a)):
+\begin{itemize}
+    \item \textbf{Exact machine-precision $\ell = 2, 4$ annihilation}: At $\Lambda = 1.20$, $E_8$ gives $A_{\mathrm{OLS}}(2, 4, 6) = (5.50\times 10^{-12},\; \mathbf{9.62\times 10^{-12}},\; 7.34\times 10^{-7})$ (fit residual $1.5\times 10^{-4}$), whereas $\mathbb{Z}^3$ gives $(7.63\times 10^{-9},\; \mathbf{2.18\times 10^{-3}},\; 3.35\times 10^{-6})$---a clean one-loop $\ell = 4$ suppression ratio of $\mathbf{2.27\times 10^8\times}$ ($7.02\times 10^6\times$ at $\Lambda = 0.80$, $6.83\times 10^7\times$ at $\Lambda = 1.50$). Even in the naive $64$-direction Legendre estimator, the $E_8$ ratio $A_{\mathrm{est}}(2, 4, 6) = 2.65\times 10^{-8} : 4.50\times 10^{-8} : 7.24\times 10^{-7} = 0.0366 : 0.0622 : 1.000$ matches a pure synthetic $\Ih$ $\ell = 6$ test function ($0.0366 : 0.0623 : 1.000$) to three significant digits, independently confirming $A_2 = A_4 \equiv 0$, locked further by Gate~G9 ($8.80\times 10^{-14}$ across $7$ $\Ih$-orbit directions vs.~$5.59\times 10^{-3}$ on $\mathbb{Z}^3$).
+    \item \textbf{$\Lambda$-scan and honest identification of the $\Lambda \approx 1.5$ $\ell = 6$ node}: Across $\Lambda = 0.80, 1.20, 1.50$ ($64$ directions), the total directional CV ratio $\mathbb{Z}^3/E_8$ spans $101\times \to 3{,}037\times \to 47{,}911\times$. To guard against a zero-crossing coincidence, an explicit $16$-direction scan extending to $\Lambda = 2.00$ gives $E_8$ $\mathrm{CV} = 3.55\times 10^{-4}\% \to 5.06\times 10^{-5}\% \to 4.07\times 10^{-6}\% \to 2.71\times 10^{-4}\%$ ($\mathbb{Z}^3/E_8 = 156\times \to 4{,}692\times \to 73{,}820\times \to \mathbf{1{,}286\times}$). The V-shaped dip confirms that the $\ell = 6$ icosahedral coefficient crosses near zero around $\Lambda \approx 1.5$; we therefore cite the generic off-node suppression ($10^2\text{--}3\times 10^3\times$ in total CV, $> 10^7\text{--}10^8\times$ in OLS $A_4$) rather than the nodal peak as our headline result.
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\caption{One-loop $U(1)$ Yang--Mills stiffness $\ZYM$ harmonic decomposition ($k_0 = 0.55$, $64$ hemisphere Fibonacci directions, unbiased $28$-function OLS with $\mathrm{cond} = 0.92$; $\Lambda = 2.00$ from the $16$-direction check) and window-subtracted wave stiffness $\ZYMwave(k_0)$ at $\Lambda = 1.20$ ($64/24$ directions).}
+\label{tab:gauge_ols}
+\vspace{4pt}
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+$\Lambda$ / Lattice & Mean $\ZYM^{\mathrm{raw}}$ & CV [\%] & CV Ratio ($\mathbb{Z}^3/E_8$) & $A_2^{\mathrm{OLS}}$ & $A_4^{\mathrm{OLS}}$ & $A_6^{\mathrm{OLS}}$ & $A_4^{\mathrm{OLS}}$ Ratio \\
+\midrule
+$\Lambda = 0.80$ ($E_8$) & $+9.894\times 10^{-2}$ & $5.102\times 10^{-4}$ & \multirow{2}{*}{$101\times$} & $4.49\times 10^{-11}$ & $7.25\times 10^{-11}$ & $5.14\times 10^{-6}$ & \multirow{2}{*}{$7.02\times 10^6\times$} \\
+$\Lambda = 0.80$ ($\mathbb{Z}^3$) & $+9.060\times 10^{-2}$ & $5.159\times 10^{-2}$ & & $1.98\times 10^{-8}$ & $5.09\times 10^{-4}$ & $2.06\times 10^{-6}$ & \\
+\midrule
+$\Lambda = 1.20$ ($E_8$) & $+1.175\times 10^{-1}$ & $\mathbf{7.276\times 10^{-5}}$ & \multirow{2}{*}{$\mathbf{3{,}037\times}$} & $\mathbf{5.50\times 10^{-12}}$ & $\mathbf{9.62\times 10^{-12}}$ & $7.34\times 10^{-7}$ & \multirow{2}{*}{$\mathbf{2.27\times 10^8\times}$} \\
+$\Lambda = 1.20$ ($\mathbb{Z}^3$) & $+1.149\times 10^{-1}$ & $2.210\times 10^{-1}$ & & $7.63\times 10^{-9}$ & $2.18\times 10^{-3}$ & $3.35\times 10^{-6}$ & \\
+\midrule
+$\Lambda = 1.50^\dagger$ ($E_8$) & $+1.093\times 10^{-1}$ & $5.840\times 10^{-6}$ & \multirow{2}{*}{$47{,}911\times^\dagger$} & $2.53\times 10^{-11}$ & $4.04\times 10^{-11}$ & $5.89\times 10^{-8}$ & \multirow{2}{*}{$6.83\times 10^7\times$} \\
+$\Lambda = 1.50^\dagger$ ($\mathbb{Z}^3$) & $+1.114\times 10^{-1}$ & $2.798\times 10^{-1}$ & & $6.44\times 10^{-9}$ & $2.76\times 10^{-3}$ & $6.36\times 10^{-7}$ & \\
+\midrule
+$\Lambda = 2.00$ ($E_8$, $16$ dir) & $+7.413\times 10^{-2}$ & $2.713\times 10^{-4}$ & \multirow{2}{*}{$\mathbf{1{,}286\times}$} & --- & --- & --- & --- \\
+$\Lambda = 2.00$ ($\mathbb{Z}^3$, $16$ dir) & $+9.011\times 10^{-2}$ & $3.487\times 10^{-1}$ & & --- & --- & --- & --- \\
+\midrule
+\multicolumn{8}{@{}l}{\textbf{Window-subtracted $\ZYMwave(k_0)$ at $\Lambda = 1.20$} ($S''_0 = +0.49065$ [$E_8$] / $+0.49318$ [$\mathbb{Z}^3$]; continuum $Z_{\mathrm{YM}}^{\mathrm{cont}} = +0.0499$)} \\
+$E_8$ ($k_0 = 0.35 / 0.55 / 0.75$) & \multicolumn{7}{l}{$\ZYMwave = \mathbf{+4.051\times 10^{-2} \;\to\; +3.937\times 10^{-2} \;\to\; +3.778\times 10^{-2}}$ \quad (fit $+0.04128 - 0.0062\,k_0^2$)} \\
+$\mathbb{Z}^3$ ($k_0 = 0.35 / 0.55 / 0.75$) & \multicolumn{7}{l}{$\ZYMwave = +3.726\times 10^{-2} \;\to\; +3.612\times 10^{-2} \;\to\; +3.453\times 10^{-2}$ \quad (slope $-0.0062\,k_0^2$)} \\
+\bottomrule
+\end{tabular}
+}
+\vspace{2pt}
+\parbox{0.96\linewidth}{\scriptsize $^\dagger$At $\Lambda \approx 1.50$, the $E_8$ $\ell = 6$ coefficient passes near a zero-crossing node (confirmed by the rebound at $\Lambda = 2.00$); generic off-node CV suppression is $101\times\text{--}3{,}037\times$ ($64$ dirs) / $156\times\text{--}4{,}692\times$ ($16$ dirs).}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.94\linewidth]{figs/fig1_gauge_ols_a6.pdf}
+\caption{One-loop $U(1)$ gauge sector ($a_4$) on $E_8 \to H_3$ vs.~$\mathbb{Z}^3$ (\texttt{stage0a}, $64$ hemisphere directions). (a) Unbiased $28$-harmonic OLS amplitudes $A_2, A_4, A_6$ at $\Lambda = 1.20, k_0 = 0.55$, showing $2.27\times 10^8\times$ $\ell = 4$ suppression on $E_8$. (b) Window-subtracted propagating stiffness $\ZYMwave(k_0^2)$ isolating the flat $a_4$ intercept ($+0.0413$) and shared higher-derivative $a_6$ slope ($-0.0062\,k_0^2$).}
+\label{fig:gauge_ols}
+\end{figure}
+
+\subsection{Off-Origin Local Foam vs.~Spatial Self-Averaging ($R_{\mathrm{int}} = 5.2$)}
+
+Because the origin $\mathbf{x} = \mathbf{0}$ is the unique global $\Ih$ inversion center of the cut-and-project patch, a critical referee test is whether one-loop isotropy survives away from the origin. In the compact $R_{\mathrm{int}} = 4.50$ cavity, shifting a small window ($R_{\mathrm{win}} = 3.00$, effective weighted volume $V_{\mathrm{eff}} = \int 4\pi r^2 \cos^4(\frac{\pi r}{2 R_{\mathrm{win}}})\,\mathrm{d}r = 0.377 R_{\mathrm{win}}^3 = 10.2$ sites) to $\mathbf{x}_0 = (0.37, 0.53, 0.29)$ yielded $\mathrm{CV}(E_8) = 0.3327\%$ vs.~$\mathrm{CV}(\mathbb{Z}^3) = 0.2086\%$, conflating a $10$-site coordination fluctuation with asymmetric proximity to the Dirichlet outer wall ($3.79$ vs.~$5.21$).
+
+To disentangle boundary imaging from intrinsic off-origin physics, we expand the cavity to $R_{\mathrm{int}} = 5.20$ ($V_{\mathrm{int}} = 645$ on $E_8$, $619$ on $\mathbb{Z}^3$; buffer $\ge 1.50\,a$ on all sides) and evaluate eight generic off-origin centers $|\mathbf{x}_c| = 0.70$ at $R_{\mathrm{win}} = 3.00$, $k_0 = 0.55$, $\Lambda = 1.20$ across $8$ directions, forming the cumulative signed spatial average $\overline{Z}_{\mathrm{YM}}^{(m)}(\hat{\mathbf{k}}) \equiv \frac{1}{m}\sum_{c=1}^{m} Z_{\mathrm{YM}}^{\mathrm{wave},(c)}(\hat{\mathbf{k}})$ before computing the directional CV (Figure~\ref{fig:ergodicity}):
+\begin{itemize}
+    \item \textbf{Single-center parity once wall imaging is removed}: Before any averaging, the mean single-center CV on $E_8$ drops to $\mathbf{0.1354\%}$ ($0.1284\%\text{--}0.1439\%$), already cleaner than $\mathbb{Z}^3$'s $\mathbf{0.1421\%}$ ($0.1399\%\text{--}0.1432\%$).
+    \item \textbf{Rapid gradient cancellation on $E_8$ vs.~frozen $\mathbf{q} = \mathbf{0}$ anisotropy on $\mathbb{Z}^3$}: As $m$ increases through $1, 2, 4, 8$,
+    \begin{equation}
+    \begin{aligned}
+    \mathrm{CV}\!\left[\overline{Z}_{\mathrm{YM}}^{(m)}\right]:\quad
+    E_8 &= 0.1439\% \to 0.1105\% \to 0.0510\% \to \mathbf{0.0129\%}\;\;(\mathbf{11.2\times}\text{ drop}), \\
+    \mathbb{Z}^3 &= 0.1399\% \to 0.1407\% \to 0.1412\% \to \mathbf{0.1418\%},
+    \end{aligned}
+    \label{eq:ergodicity_seq}
+    \end{equation}
+    raising the $\mathbb{Z}^3/E_8$ discrimination ratio from $0.97\times$ to $\mathbf{11.0\times}$. Candidly, the observed collapse $\propto m^{-1.16}$ is faster than independent random-walk scaling ($m^{-1/2} = 2.83\times$) because $|\mathbf{x}_c| = 0.70 < R_{\mathrm{win}} = 3.00$: the eight overlapping windows form a quasi-uniform spherical-shell quadrature whose combined weight cancels eccentric dipole/quadrupole gradients at $O(m^{-1})$. Physically, Eq.~\eqref{eq:ergodicity_seq} demonstrates the core structural distinction: on $E_8$, averaging a finite wavepacket across neighboring cells immediately cancels local coordination gradients, whereas on $\mathbb{Z}^3$ the cubic $\ell = 4$ birefringence is a translation-invariant Bloch $\mathbf{q} = \mathbf{0}$ bulk mode that is completely immune to spatial averaging. For macroscopically separated off-origin regions ($|\mathbf{X}_0| \gg R_{\mathrm{win}}$), unique ergodicity (Weyl equidistribution inside $|\mathbf{x}_\perp| \le w_\perp$, verified across $10$ disjoint Copernican centers in Paper~2~\cite{Paper2}) guarantees statistical self-averaging to exact $\Ih$ isotropy.
+\end{itemize}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\linewidth]{figs/fig2_ergodicity_self_avg.pdf}
+\caption{Off-origin spatial self-averaging in the expanded $R_{\mathrm{int}} = 5.2$ cavity ($V_{\mathrm{int}} = 645 / 619$, $R_{\mathrm{win}} = 3.0$, $|\mathbf{x}_c| = 0.70$, $k_0 = 0.55$, $\Lambda = 1.20$). The cumulative signed spatial average $\overline{Z}_{\mathrm{YM}}^{(m)}(\hat{\mathbf{k}})$ over $m = 1, 2, 4, 8$ centers collapses $E_8$ by $11.2\times$ ($\propto m^{-1.16}$) from $0.1439\%$ to $0.0129\%$ (with single-center mean $0.1354\% < \mathbb{Z}^3$'s $0.1421\%$), while coherent $\ell = 4$ birefringence on $\mathbb{Z}^3$ stays frozen at $0.1418\%$ (ratio $11.0\times$).}
+\label{fig:ergodicity}
+\end{figure}
+
+% ============================================================================
+\section{Gravitational Sector ($a_2$): Schur's Lemma Spin-2 Protection and Fixed-Lattice Diffeomorphism Boundaries}
+\label{sec:gravity}
+% ============================================================================
+
+\subsection{Representation-Theoretic Theorem: $H_g(\mathbf{5})$ under $\Ih$ vs.~$E_g(\mathbf{2}) \oplus T_{2g}(\mathbf{3})$ under $\Oh$}
+
+On a fixed-vertex spatial lattice, deforming the metric $g_{ij}(\mathbf{x}) = \delta_{ij} + \varepsilon h_{ij}(\mathbf{x}) + O(\varepsilon^2)$ at fixed coordinate labels breaks continuous diffeomorphism invariance at the UV cutoff. Expanding the second spectral derivative $\Delta^{(2)}\Sspec[h^{\mathrm{TF}}] \equiv \left.\frac{\mathrm{d}^2}{\mathrm{d}\varepsilon^2}\Sspec[\varepsilon h^{\mathrm{TF}}]\right|_{\varepsilon=0}$ in derivatives of the traceless-symmetric metric perturbation $h^{\mathrm{TF}}_{ij} \equiv h_{ij} - \frac{1}{3}(\mathrm{Tr}\,h)\delta_{ij}$ generates a relevant dimension-zero quadratic elastic shear term (a Fierz--Pauli graviton mass operator~\cite{Kleinert1989,Rubakov2004}) prior to the two-derivative Einstein--Hilbert term:
+\begin{equation}
+\Delta^{(2)}\Sspec[h^{\mathrm{TF}}] = \Delta^{(2)}S_{\mathrm{UV}}[h^{\mathrm{TF}}] + Z_{\mathrm{grav}}(\Lambda)\,\frac{1}{4}\int\mathrm{d}^3x\,|\nabla h^{\mathrm{TF}}|^2 + O(k^4).
+\label{eq:grav_eft}
+\end{equation}
+The decisive difference between cubic and icosahedral lattices is fixed entirely by group representation theory on the five-dimensional spin-2 space $\mathrm{Sym}^2_0(\mathbb{R}^3) \cong \mathbf{5}$:
+\begin{equation}
+\Delta^{(2)}S_{\mathrm{UV}}[h^{\mathrm{TF}}] =
+\begin{cases}
+c_{\mathrm{shear}}(\Lambda)\displaystyle\int\mathrm{d}^3x\,\mathrm{Tr}\!\left[(h^{\mathrm{TF}})^2\right], & \Ih\;\big(H_g(\mathbf{5})\big), \\[10pt]
+c_{E_g}(\Lambda)\displaystyle\int\mathrm{d}^3x\sum_{i=1}^3 (h_{ii}^{\mathrm{TF}})^2
++ c_{T_{2g}}(\Lambda)\displaystyle\int\mathrm{d}^3x\sum_{i \neq j} (h_{ij}^{\mathrm{TF}})^2, & \Oh\;\big(E_g \oplus T_{2g}\big).
+\end{cases}
+\label{eq:schur_theorem}
+\end{equation}
+Under $\Oh$ ($\mathbb{Z}^3$), $\mathbf{5}$ splits into two inequivalent irreps with two unequal elastic shear moduli ($c_{E_g}(\Lambda) \neq c_{T_{2g}}(\Lambda)$). Subtracting a single isotropic $k_0 = 0$ counterterm $\bar{c}_{\mathrm{shear}}\int\mathrm{Tr}[(h^{\mathrm{TF}})^2]$ leaves a non-zero residual $(c_{E_g} - c_{T_{2g}})\int \mathcal{O}_{\ell=4}(h^{\mathrm{TF}})$ that diverges as $\Delta c(\Lambda)/k_0^2$ when divided by $N_h \propto k_0^2$, poisoning the induced Einstein stiffness with an $O(1)$ rotation-breaking pole. Under $\Ih$ ($E_8 \to H_3$), by contrast, $H_g(\mathbf{5})$ is \emph{strictly irreducible}; by \textbf{Schur's lemma}, every $\Ih$-invariant quadratic form on $\mathrm{Sym}^2_0(\mathbb{R}^3)$ is proportional to the unique $SO(3)$-invariant inner product $\mathrm{Tr}[(h^{\mathrm{TF}})^2]$. Consequently, a \emph{single} isotropic scalar counterterm simultaneously cancels the UV mass of all five spin-2 components and cleanly exposes the two-derivative Einstein--Hilbert action $a_2$.
+
+\subsection{Unimodular TT Graviton Waves and Recovery of Continuum Induced Einstein Gravity}
+
+To eliminate cosmological-constant volume contributions identically to all orders in $\varepsilon$, we probe the metric sector with exact unimodular transverse-traceless (TT) gravitational waves
+\begin{equation}
+g^{\mathrm{TT}}(\mathbf{x}; \varepsilon) = \exp\!\Big(\varepsilon\,W(r)\,e_{ij}^{+,\times}(\hat{\mathbf{k}})\,\{\cos, \sin\}(\mathbf{k}\cdot\mathbf{x})\Big),
+\qquad
+\det g^{\mathrm{TT}}(\mathbf{x}; \varepsilon) \equiv 1,
+\label{eq:g_tt}
+\end{equation}
+where $\hat{k}^i e_{ij} = 0$, $\mathrm{Tr}\,e = 0$, and $\mathrm{Tr}(e^2) = 1$ (verified pointwise to $|\sqrt{\det g} - 1| = 1.11\times 10^{-16}$, Gate~G1b). Averaging the $\cos + \sin$ packed sum over both $+, \times$ polarizations, subtracting the $k_0 = 0$ isotropic background $S''_0(\Lambda)$, and normalizing by $N_h(k_0) \equiv \frac{1}{4}k_0^2\sum_u V_u W(r_u)^2$ defines $\Zgravwave(\hat{\mathbf{k}}, k_0) \equiv (S''_{\mathrm{grav}} - S''_0)/N_h$.
+
+In the 3D continuum limit, the Lichnerowicz identity $D_g^2 = -\nabla^*\nabla + \frac{1}{4}R$ yields $\mathrm{Tr}\,e^{-D_g^2/\Lambda^2} = (4\pi)^{-3/2}\int\sqrt{g}\,\mathrm{d}^3x\,[4\Lambda^3 - \frac{1}{3}\Lambda R + \dots]$, while unimodular TT waves obey $\frac{\mathrm{d}^2}{\mathrm{d}\varepsilon^2}\int\sqrt{g}R\big|_0 = -\frac{1}{2}\int|\nabla h^{\mathrm{TT}}|^2 < 0$. The two minus signs cancel, predicting a strictly positive induced Newton constant ($G_{\mathrm{ind}} > 0$) with exact single-flavor continuum stiffness and unified gravity-to-gauge ratio:
+\begin{equation}
+Z_{\mathrm{grav}}^{\mathrm{cont}}(\Lambda) = \frac{\Lambda}{12\pi^{3/2}} \approx 0.014966\,\Lambda
+\;\xrightarrow{\Lambda = 1.20}\; \mathbf{+1.7959\times 10^{-2}},
+\qquad
+\frac{Z_{\mathrm{grav}}^{\mathrm{cont}}(\Lambda)}{\Lambda^2 Z_{\mathrm{YM}}^{\mathrm{cont}}(\Lambda)} = \frac{1}{4} = 0.25,
+\label{eq:zgrav_cont}
+\end{equation}
+which lifts via Eq.~\eqref{eq:4d_lift} to the standard 4D Dirac coefficient $Z_{\mathrm{grav}}^{\mathrm{4D}}(\Lambda) = \Lambda^2/(24\pi^2)$ while preserving the exact ratio $1/4$.
+
+Our numerical results confirm Eq.~\eqref{eq:schur_theorem} and Eq.~\eqref{eq:zgrav_cont} with striking precision (Table~\ref{tab:gravity}, Figure~\ref{fig:gravity_schur}(a)):
+\begin{itemize}
+    \item \textbf{Multi-direction scan ($W_2 = \cos^2$, $\Lambda = 1.20$, $8$ directions at $k_0 = 0.55$, $2$ at $0.35, 0.75$)}: On $E_8$, $\Zgravwave$ stays flat and positive across all three wavenumbers:
+    \begin{equation}
+    \Zgravwave(E_8, W_2) = \big(+1.929\,(0.47\%)\;\to\; \mathbf{+1.884}\,(0.73\%)\;\to\; +1.832\,(0.51\%)\big)\times 10^{-2},
+    \label{eq:zgrav_e8}
+    \end{equation}
+    agreeing with the single-flavor continuum target $+1.796\times 10^{-2}$ to $\mathbf{+4.9\%}$ (with a gentle $-5\%$ $a_6$ roll-off) and yielding the unified single-operator ratio $\Zgravwave / (\Lambda^2 \ZYMwave) = \mathbf{0.3323}$ (same order as continuum $0.25$). Gate~G4b verifies $\Ih$ orbit invariance to $2.59\times 10^{-5}$ (set by $\eta = 10^{-3}$ finite-difference roundoff). Note that the $0.47\%\text{--}0.73\%$ directional CV on $E_8$ is larger than the $7.3\times 10^{-5}\%$ gauge CV because of a $\sim 16\times$ \emph{background-subtraction lever arm}: unlike the massless gauge sector, isolating the $+0.030$ Einstein wave signal requires subtracting the $-0.479$ $\Lambda^3$ shear background alongside $\eta = 10^{-3}$ finite-difference roundoff. Even with this lever arm, $E_8$ resolves isotropy cleanly against $\mathbb{Z}^3$: exactly as predicted by Eq.~\eqref{eq:schur_theorem}, the uncancelled $E_g \neq T_{2g}$ shear difference on $\mathbb{Z}^3$ blows up $\Zgravwave$ by $3.5\times$ toward low $k_0$ ($+0.1055 \to +0.0519 \to +0.0305$) with massive directional CV ($56.2\% \to 37.2\% \to 33.9\%$, $\mathbf{50.8\times}$ worse than $E_8$ at $k_0 = 0.55$) and $24.2\%$ $\Ih$-orbit breaking ($\sim 10^4\times$ worse).
+    \item \textbf{Cross-window stability ($C^3$ window $W_4 = \cos^4$, \texttt{v1.2})}: Switching all TT and background terms to the smoother $C^3$ window $W_4$ (cutting $N_h(0.55)$ by $2.43\times$ from $1.5706$ to $0.6471$) moves $\Zgravwave(E_8)$ at $\Lambda = 1.20$ by only $1.2\%$ to $\mathbf{+1.861\times 10^{-2}}$ ($\mathbf{+3.6\%}$ vs.~continuum $+1.796\times 10^{-2}$, unified ratio $0.328$).
+    \item \textbf{Scale scan ($\Lambda \in [0.70, 2.00]$) and Wilson-doubler onset}: Below the cavity gap ($\Lambda = 0.70$, where $\min|\lambda| = 0.515$ leaves too few modes for heat-kernel asymptotics), $\Zgravwave$ dips negative ($-4.40\times 10^{-3}$). Around $\Lambda = 1.20$, heavy Wilson doublers ($m_W \approx 2 r_W = 2.0$) are suppressed by $e^{-4/1.44} = 0.062$, opening a clean single-flavor Dirac window ($+1.861\times 10^{-2}$ vs.~$+1.796\times 10^{-2}$). At $\Lambda = 1.50$, the three lowest doubler branches awaken with Boltzmann weight $3 e^{-4/2.25} = +0.507$, predicting $1.507 \times 0.02245 = +0.0338$, closely matching the measured $+0.0320$ ($W_4$) / $+0.0352$ ($W_2$).
+\end{itemize}
+
+\subsection{Quantitative Diffeomorphism Audit and Three-Regime Spectral Scaling}
+
+To test fixed-lattice diffeomorphism breaking without $O(\varepsilon^2)$ false-curvature truncation artifacts, we evaluate exact flat pullback metrics $g^{\mathrm{diff}}_{ij}(\varepsilon) = (\delta^k_i + \varepsilon\partial_i\xi^k)(\delta^k_j + \varepsilon\partial_j\xi^k)$ (vanishing continuum Riemann curvature to all orders in $\varepsilon$) for both divergence-free ($\boldsymbol{\xi}_{\mathrm{div0}} = \nabla\times[W_4(r)\hat{\boldsymbol{\varepsilon}}_1\cos(\mathbf{k}\cdot\mathbf{x})]$) and compressible ($\boldsymbol{\xi}_{\mathrm{comp}} = W_4(r)\hat{\mathbf{k}}\cos(\mathbf{k}\cdot\mathbf{x})$) flows, subtracting the exact analytic second volume variation $\rho_0(\Lambda)\,\Delta^{(2)}\sum_u \Vtilde_u = \rho_0(\Lambda)\sum_u V_u[(\mathrm{tr}\,J_1)^2 - \mathrm{tr}(J_1^2)]$. Upgrading from the $C^1$ window $W_2$ (whose discontinuous $W_2''(R_{\mathrm{win}}^-)$ created a boundary shock shell) to the $C^3$ window $W_4$ shrinks $\Delta^{(2)}\sum\Vtilde_u$ for $\boldsymbol{\xi}_{\mathrm{div0}}$ by $14\times$ on $E_8$ ($-1.05 \to -7.26\times 10^{-2}$) and $425\times$ on $\mathbb{Z}^3$ ($-0.38 \to -8.94\times 10^{-4}$), while $\boldsymbol{\xi}_{\mathrm{comp}}$ has rank-1 $J_1$ with identically zero volume variation ($1.6\times 10^{-16}$).
+
+Even with the smooth $C^3$ window and zero-mean $\mathcal{D}_i$, unrenormalized diffeomorphism leakage remains large ($\etadiff \equiv |\mathrm{resid}|/|S''_{\mathrm{TT}} - S''_0| \sim 20\text{--}476$ across $\Lambda \in [0.7, 2.0]$ in $W_4$, and $56\text{--}807$ in the multi-$k_0$ $W_2$ scan), sharply contrasting with the $10^{-13}$ gauge protection of Gate~G5. Crucially, the naive global log--log slope of $|S''_0(\Lambda)|$ over $\Lambda \in [0.7, 1.5]$ ($p \approx 5.23$ on $E_8$, $5.39$ on $\mathbb{Z}^3$) is \emph{not} a $\Lambda^{5.2}$ operator. Because the finite Dirichlet cavity spectrum is bounded both in the IR ($\Delta_{\mathrm{IR}} \approx 0.802\text{--}0.893$) and in the UV ($\lambda_{\mathrm{UV}} = 5.106$), a 3D relevant $\Lambda^3$ shear modulus behaves as $|S''_0(\Lambda)| \sim \Lambda^3 e^{-\Delta_{\mathrm{IR}}^2/\Lambda^2}$ below UV saturation, giving local logarithmic slope
+\begin{equation}
+\frac{\mathrm{d}\ln |S''_0(\Lambda)|}{\mathrm{d}\ln\Lambda} \approx 3 + \frac{2\Delta_{\mathrm{IR}}^2}{\Lambda^2} - \text{(UV band-top saturation)}.
+\label{eq:three_regime}
+\end{equation}
+Computing piecewise slopes directly from the unified $W_4$ $E_8$ table confirms all three regimes cleanly (Figure~\ref{fig:gravity_schur}(b)): steep IR cavity-gap turn-on ($4.87$ on $[0.7, 0.9]$ and $5.49$ on $[0.9, 1.2]$; $6.91 \to 5.58$ in $W_2$), followed immediately above the gap by $\mathbf{3.96}$ on $[1.2, 1.5]$ and $\mathbf{2.59}$ on $[1.5, 2.0]$ ($3.97 \to 2.54$ in $W_2$), \textbf{bracketing the exact 3D relevant scaling dimension $d = 3$ ($\Lambda^3$)}.
+
+Finally, comparing single-direction $W_4$ shear subtraction ($c_{\mathrm{clean}} I_{\mathrm{TF}}$) reveals a subtle aperiodic signature: on translation-invariant $\mathbb{Z}^3$ at $\Lambda = 1.20$, subtracting the single-direction shear counterterm matches $\mathrm{resid}_{\mathrm{div0}}$ to $3.4\%$ ($-0.4599$ vs.~$-0.4442$, dropping $\etadiff$ $29\times$ from $152.7 \to 5.21$, and $4.31$ with site-resolved vacuum energy subtraction). On $E_8$, replacing global $\rho_0(\Lambda)$ by the site-resolved local spectral density $w_{\mathrm{loc}}(u, \Lambda) = \sum_m F_\Lambda(\lambda_m)\|\psi_m(u)\|^2$ cuts the $\Lambda = 1.20$ positive residual nearly in half ($+1.572 \to +0.834$) and flips its sign at $\Lambda = 1.50$ ($+0.405 \to -0.821$), while leaving uniform $\mathbb{Z}^3$ unchanged ($-0.4599 \to -0.4572$). This directly traces the remaining non-monotonic $E_8$ diffeomorphism offset to aperiodic local vacuum-energy and stress fluctuations $\delta c_0(u), \delta T_{ij}^{(0)}(u)$ coupling to the second-order Jacobian/vorticity terms of $g^{\mathrm{diff}} = J^{\mathsf{T}} J$---the gravitational counterpart of Paper~2's site-resolved $U(1)$ self-energy $\delta c_u$.
+
+Moreover, this clarifies why Eq.~\eqref{eq:schur_theorem} protects macroscopic gravitons even away from the unique global origin: although an individual off-origin Voronoi cell lacks exact $\Ih$ symmetry and carries local shear fluctuations $\delta c_{\mathrm{shear}}^{ijkl}(\mathbf{x})$, a physical long-wavelength graviton wavepacket ($k_0 a \ll 1$) spanning $N_{\mathrm{pkt}} \gg 1$ cells samples the volume-averaged mass tensor $\overline{c}_{\mathrm{shear}}^{ijkl} = V_{\mathrm{pkt}}^{-1}\int c_{\mathrm{shear}}^{ijkl}(\mathbf{x})\,\mathrm{d}^3x$. By Weyl equidistribution of the cut-and-project internal window $|\mathbf{x}_\perp| \le w_\perp$, this spatial average converges to the strictly $\Ih$-invariant scalar $c_{\mathrm{shear}}\delta_{\mathrm{TF}}$ (leaving only higher-order short-range Rayleigh scattering from microscopic fluctuations), whereas the $E_g \neq T_{2g}$ splitting on $\mathbb{Z}^3$ is a globally coherent $\mathbf{q} = \mathbf{0}$ bulk splitting that never averages away at any wavepacket scale.
+
+\begin{table}[t]
+\centering
+\caption{One-loop induced Einstein gravity ($\Zgravwave$) and fixed-lattice diffeomorphism audit (\texttt{stage0b}): (top) multi-direction $W_2$ scan at $\Lambda = 1.20$ comparing $E_8$ ($\Ih$ irreducible $H_g(\mathbf{5})$) vs.~$\mathbb{Z}^3$ ($\Oh$ split $E_g \oplus T_{2g}$); (bottom) unified $C^3$ window $W_4$ $\Lambda$-scan (\texttt{v1.2}, single generic direction, $k_0 = 0.55$, $N_h = 0.6471$, $I_{\mathrm{TF}} = 32.22$).}
+\label{tab:gravity}
+\vspace{4pt}
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+\multicolumn{8}{@{}l}{\textbf{Multi-direction TT graviton scan ($W_2 = \cos^2$, $\Lambda = 1.20$, continuum target $Z_{\mathrm{grav}}^{\mathrm{cont}} = +1.796\times 10^{-2}$)}} \\
+Lattice & $k_0 = 0.35$ (CV) & $k_0 = 0.55$ (CV) & $k_0 = 0.75$ (CV) & CV Ratio ($0.55$) & G4b Orbit & $\Zgrav/(\Lambda^2\ZYM)$ & $\etadiff^{\mathrm{div0}}$ ($0.35/0.55/0.75$) \\
+\midrule
+$E_8$ ($\Ih$) & $+1.929\times 10^{-2}$ ($0.47\%$) & $\mathbf{+1.884\times 10^{-2}}$ ($\mathbf{0.73\%}$) & $+1.832\times 10^{-2}$ ($0.51\%$) & \multirow{2}{*}{$\mathbf{50.8\times}$} & $2.59\times 10^{-5}$ & $\mathbf{0.3323}$ & $807 / 154 / 55.8$ \\
+$\mathbb{Z}^3$ ($\Oh$) & $+1.055\times 10^{-1}$ ($56.2\%$) & $+5.187\times 10^{-2}$ ($37.2\%$) & $+3.045\times 10^{-2}$ ($33.9\%$) & & $2.42\times 10^{-1}$ & --- & $83.7 / 29.2 / 19.9$ \\
+\midrule
+\multicolumn{8}{@{}l}{\textbf{Unified $C^3$ window $W_4 = \cos^4$ scale scan on $E_8$ (\texttt{v1.2}, $k_0 = 0.55$, zero-mean $\mathcal{D}_i$, $\Delta^{(2)}V_{\mathrm{div0}} = -7.26\times 10^{-2}$)}} \\
+$\Lambda$ & $\Zgravwave(E_8, W_4)$ & Continuum $\frac{\Lambda}{12\pi^{3/2}}$ & $S''_0(\Lambda)$ & Local slope $p_{|S''_0|}$ & $\mathrm{resid}_{\mathrm{div0}}$ & $\mathrm{resid}_{\mathrm{loc}}$ & $\etadiff^{\mathrm{glob}} / \etadiff^{\mathrm{loc}}$ \\
+\midrule
+$0.70$ & $-4.397\times 10^{-3}$ & $+1.048\times 10^{-2}$ & $-9.819\times 10^{-3}$ & --- & $+3.323\times 10^{-1}$ & $+2.988\times 10^{-1}$ & $116.8 / 105.0$ \\
+$0.90$ & $+3.596\times 10^{-3}$ & $+1.347\times 10^{-2}$ & $-3.342\times 10^{-2}$ & $4.87$ (IR gap) & $+1.107\times 10^{0}$ & $+8.906\times 10^{-1}$ & $475.6 / 382.7$ \\
+$1.00$ & $+8.349\times 10^{-3}$ & $+1.497\times 10^{-2}$ & $-6.342\times 10^{-2}$ & $6.08$ (IR gap) & $+1.436\times 10^{0}$ & $+1.065\times 10^{0}$ & $265.8 / 197.0$ \\
+$\mathbf{1.20}$ & $\mathbf{+1.861\times 10^{-2}}$ & $\mathbf{+1.796\times 10^{-2}}$ & $-1.622\times 10^{-1}$ & $5.15$ (gap tail) & $+1.572\times 10^{0}$ & $+8.337\times 10^{-1}$ & $130.5 / 69.2$ \\
+$1.50$ & $+3.195\times 10^{-2}$ & $+2.245\times 10^{-2}$ & $-3.925\times 10^{-1}$ & $\mathbf{3.96}$ ($\Lambda^3$ band) & $+4.052\times 10^{-1}$ & $-8.205\times 10^{-1}$ & $19.6 / 39.7$ \\
+$2.00$ & $+4.014\times 10^{-2}$ & $+2.993\times 10^{-2}$ & $-8.267\times 10^{-1}$ & $\mathbf{2.59}$ ($\Lambda^3$ band) & $-3.074\times 10^{0}$ & $-4.636\times 10^{0}$ & $118.4 / 178.5$ \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.94\linewidth]{figs/fig3_gravity_schur_scaling.pdf}
+\caption{One-loop induced Einstein gravity ($a_2$) and three-regime shear scaling (\texttt{stage0b}). (a) $\Zgravwave(k_0)$ at $\Lambda = 1.20$: $E_8$ stays flat within $+3.6\%\text{--}+4.9\%$ of continuum $\Lambda/(12\pi^{3/2})$ (CV $0.47\%\text{--}0.73\%$), while $\mathbb{Z}^3$ blows up as $1/k_0^2$ (CV $34\%\text{--}56\%$) due to $\Oh$ splitting $\mathbf{5} \to E_g \oplus T_{2g}$. (b) $\Zgrav(\Lambda)$ vs.~continuum single-flavor target (showing IR gap and $\Lambda \ge 1.5$ doubler onset) and $|S''_0(\Lambda)|$ local slopes bracketing $\Lambda^3$.}
+\label{fig:gravity_schur}
+\end{figure}
+
+% ============================================================================
+\section{Real-Space 3D Fermionic Area Law and Updated $\kappaSM$ Calibration}
+\label{sec:area_law}
+% ============================================================================
+
+Using the same free eigensystem $(\lambda_m, |m\rangle)$ of $H_0$ already diagonalized in Section~\ref{sec:gauge}, we construct the exact negative-energy Dirac-sea projector $C \equiv \sum_{\lambda_m < 0} |m\rangle\langle m|$ ($C^2 = C$)~\cite{Peschel2003,CasiniHuerta2009}. For each spherical subregion $A(\mathbf{c}, R) = \{u : |\mathbf{x}_u - \mathbf{c}| < R\}$ across $8$ generic off-origin observers and four radii $R \in \{1.4, 1.8, 2.2, 2.6\}$, we diagonalize the restricted block $C_A$ ($4 N_A \times 4 N_A$) and sum the cancellation-free binary entanglement entropy from $w_a = \nu_a(1 - \nu_a) \in [0, 1/4]$, $S_A = \sum_a h_2(w_a)$, fitting $S_{\mathrm{Dirac}}(R) = \alpha_{\mathrm{Dirac}}\,(4\pi R^2)$ through the origin.
+
+Converting to a single real fermionic degree of freedom ($\alpha_{1/2,\mathrm{raw}} = \alpha_{\mathrm{Dirac}}/4$, matching Paper~3B's $4$-component Dirac $\to 4$ real d.o.f.~convention) and normalizing to Paper~3B's dimensionless area law $S = \alpha\,(A/\aeff^2)$ via the cavity spacing $\aeff^2(E_8) = 1.060468$ ($\aeff^2(\mathbb{Z}^3) = 1.000000$) yields (Table~\ref{tab:area_law}, Figure~\ref{fig:fermion_area}):
+\begin{equation}
+\alphahalf(E_8) = \mathbf{0.057608}, \qquad
+\alpha_{1/2}(\mathbb{Z}^3) = \mathbf{0.061147}, \qquad
+\frac{\alphahalf(E_8)}{\alpha_{1/2}(\mathbb{Z}^3)} = \mathbf{0.942121}.
+\label{eq:area_ratio}
+\end{equation}
+Two cross-paper consistencies immediately stand out:
+\begin{enumerate}
+    \item \textbf{Universal cross-spin geometric ratio ($0.934\text{--}0.953$)}: Comparing Eq.~\eqref{eq:area_ratio} against Paper~3B's canonical $D_6$ scalar ratio $\alpha_0(E_8)/\alpha_0(\mathbb{Z}^3) = 0.02694/0.02827 = \mathbf{0.9529}$ and sparse 3D Maxwell per-mode ratio $0.4489/0.4809 = \mathbf{0.9335}$~\cite{Paper3B} reveals a spin-independent $\sim 5\%\text{--}6\%$ reduction on $E_8 \to H_3$, reflecting the universal UV mode-density geometry of circumcentric Voronoi complexes.
+    \item \textbf{UV-doubler-dressed weight $\etahalf$ and updated $\kappaSM$}: Relative to Paper~3B's canonical scalar baseline $\alpha_0^{(D_6)} = 0.02694$, the 3D Wilson--Dirac fermionic weight is
+    \begin{equation}
+    \etahalf(E_8) \equiv \frac{\alphahalf(E_8)}{\alpha_0^{(D_6)}} = \mathbf{2.1384},
+    \qquad
+    \etahalf(\mathbb{Z}^3) = \frac{0.061147}{0.02827} = \mathbf{2.1630},
+    \label{eq:eta_wd}
+    \end{equation}
+    matching to $1.1\%$ between the two lattices. This $1.1\%$ agreement proves that $\etahalf \approx 2.14 > 1$ is a genuine lattice-fermion UV effect rather than a quasicrystal anomaly: although the seven heavy Wilson doublers ($r_W = 1.0$) are gapped at $\sim 2 r_W\text{--}6 r_W$, their correlation length $\xi_W \sim a$ still contributes non-universal short-range entanglement across a sharp $1\,a$ boundary cut. Substituting $\etahalf = 2.1384$ into Paper~3B's conditional Sakharov formula in the pure-matter baseline ($\eta_2 = 0$), $\kappaSM = 2\sqrt{\alpha_0^{(D_6)}(4 + 90\eta_{1/2} + 24\eta_1)}$, narrows the previously unmeasured $[2.80, 4.73]\,\lP$ fermion band to
+    \begin{equation}
+    \kappaSM^{\mathrm{WD}} = \mathbf{4.874\,\lP}\;\;(\eta_1 = 1),
+    \qquad
+    \kappaSM^{\mathrm{WD+C}} = \mathbf{4.726\,\lP}\;\;(\text{Paper~3B Scheme~C } \eta_1 = 0.4489),
+    \label{eq:kappa_wd}
+    \end{equation}
+    (including two one-loop graviton polarizations, $\eta_2 = 1$, shifts these by $+0.45\%$ to $4.896$ and $4.748\,\lP$), landing squarely at the upper edge of Paper~3B's forecast band (and shifting Paper~3A's GW250114 echo delay by $< 0.35\%$, leaving all near-horizon screening verdicts intact). Isolating a doubler-free single-cone fermionic weight $\eta_{1/2}^{\mathrm{ov}}$ via 3D overlap or 4+1D domain-wall fermions remains a well-defined next step.
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\caption{Real-space 3D Wilson--Dirac negative-sea entanglement area law ($8$ off-origin observers, \texttt{stage0a}), cross-spin $E_8/\mathbb{Z}^3$ geometric ratio comparison with Paper~3B, and updated conditional $\kappaSM$ benchmarks (pure-matter baseline $\eta_2 = 0$).}
+\label{tab:area_law}
+\vspace{4pt}
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Radius $R$ & \multicolumn{2}{c}{$E_8 \to H_3$ ($\aeff^2 = 1.06047$)} & \multicolumn{2}{c}{$\mathbb{Z}^3$ ($\aeff^2 = 1.00000$)} & \multicolumn{2}{c}{Cross-Spin $E_8/\mathbb{Z}^3$ Summary} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+& $\langle S_{\mathrm{Dirac}}\rangle$ ($\langle N_A\rangle$) & $S/(4\pi R^2)$ & $\langle S_{\mathrm{Dirac}}\rangle$ ($\langle N_A\rangle$) & $S/(4\pi R^2)$ & Sector (Source) & Ratio $E_8/\mathbb{Z}^3$ \\
+\midrule
+$1.4$ & $5.485$ ($11.4$)  & $0.22271$ & $5.918$ ($11.8$)  & $0.24029$ & $s = 0$ scalar (Paper~3B) & $\mathbf{0.9529}$ \\
+$1.8$ & $9.410$ ($24.9$)  & $0.23112$ & $9.665$ ($23.5$)  & $0.23739$ & $s = 1/2$ WD (this work)  & $\mathbf{0.9421}$ \\
+$2.2$ & $12.386$ ($38.1$) & $0.20365$ & $14.683$ ($44.2$) & $0.24141$ & $s = 1$ per-mode (Paper~3B)& $\mathbf{0.9335}$ \\
+$2.6$ & $18.744$ ($67.5$) & $0.22066$ & $21.087$ ($74.2$) & $0.24824$ & \multicolumn{2}{l}{$\etahalf(E_8) = 2.138$ vs.~$\mathbb{Z}^3$: $2.163$ ($1.1\%$)} \\
+\midrule
+Fit & $\alpha_{\mathrm{Dirac}} = 0.21729$ & $\alphahalf = \mathbf{0.05761}$ & $\alpha_{\mathrm{Dirac}} = 0.24459$ & $\alpha_{1/2} = \mathbf{0.06115}$ & \multicolumn{2}{l}{$\kappaSM^{\mathrm{WD}} = \mathbf{4.874\,\lP}$ \;|\; $\kappaSM^{\mathrm{WD+C}} = \mathbf{4.726\,\lP}$} \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.94\linewidth]{figs/fig4_fermion_area_kappa.pdf}
+\caption{Real-space 3D Wilson--Dirac entanglement area law and $\kappaSM$ convergence (\texttt{stage0a}). (a) Eight-observer Dirac-sea entanglement entropy $\langle S_{\mathrm{Dirac}}\rangle$ vs.~surface area $4\pi R^2$ on $E_8 \to H_3$ and $\mathbb{Z}^3$ (dimensionless ratio $0.9421$). (b) Narrowing Paper~3B's unmeasured fermion-weight band $[2.80, 4.73]\,\lP$ to the Wilson--Dirac realizations $\kappaSM^{\mathrm{WD+C}} = 4.726\,\lP$ and $\kappaSM^{\mathrm{WD}} = 4.874\,\lP$.}
+\label{fig:fermion_area}
+\end{figure}
+
+% ============================================================================
+\section{Discussion, Methodological Boundaries, and Conclusions}
+\label{sec:conclusions}
+% ============================================================================
+
+Table~\ref{tab:quadrant} summarizes the exact symmetry protection and renormalization structure revealed by our one-loop spectral-action study across both gauge ($a_4$) and gravitational ($a_2$) sectors on $\mathbb{Z}^3$ ($\Oh$) versus $E_8 \to H_3$ ($\Ih$).
+
+\begin{table}[t]
+\centering
+\caption{Summary four-quadrant map of one-loop spectral-action symmetry protection and UV counterterm requirements on equal-density $\mathbb{Z}^3$ ($\Oh$) vs.~$D_6 \subset E_8 \to H_3$ ($\Ih$).}
+\label{tab:quadrant}
+\vspace{4pt}
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lll@{}}
+\toprule
+One-Loop Sector & Cubic Lattice $\mathbb{Z}^3$ ($\Oh$) & Icosahedral Quasicrystal $E_8 \to H_3$ ($\Ih$) \\
+\midrule
+\textbf{$U(1)$ photon mass} & Exact $0$ (local link covariance) & Exact $0$ (Gate~G5: $1.21\times 10^{-13}$) \\
+\textbf{$U(1)$ birefringence ($a_4$)} & Coherent $\ell = 4$ ($A_4 = 2.18\times 10^{-3}$), frozen under averaging & $\ell = 2, 4$ forbidden ($2.27\times 10^8\times$); off-origin collapses $11.2\times$ \\
+\textbf{Graviton UV mass ($\Lambda^3$)} & \textbf{2 unequal shear moduli} ($E_g \neq T_{2g}$) $\implies$ $1/k_0^2$ pole, CV $56\%$ & \textbf{1 isotropic shear modulus} ($H_g(\mathbf{5})$ Schur) $\implies$ single scalar counterterm \\
+\textbf{Induced Einstein $a_2$} & Swamped by $E_g - T_{2g}$ pole ($+0.105 \to +0.030$) & Clean continuum match ($+3.6\%\text{--}+4.9\%$, CV $0.47\%\text{--}0.73\%$, $50.8\times$ sharper) \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+Together with Papers~2, 3A, and 3B~\cite{Paper2,Paper3A,Paper3B}, this work completes a self-contained four-paper foundation of classical and one-loop quantum field theory and semiclassical gravity on 3D $E_8 \to H_3$ icosahedral quasicrystals without invoking extra-dimensional compactifications or speculative grand-unified hypotheses:
+\begin{enumerate}
+    \item \textbf{One-loop radiative isotropy survives UV band integration}: Under exact $28$-harmonic OLS de-aliasing, $E_8 \to H_3$ suppresses one-loop $U(1)$ $\ell = 4$ birefringence by $2.27\times 10^8\times$ (generic CV suppression $101\times\text{--}3{,}037\times$), reproduces the flat Yang--Mills stiffness plus $a_6$ running, and cancels off-origin local gradients by $11.2\times$ across eight windows while cubic $\mathbb{Z}^3$ stays frozen.
+    \item \textbf{Schur's lemma spin-2 protection isolates induced Einstein gravity}: While any fixed-vertex mesh breaks diffeomorphisms and generates a relevant $\Lambda^3$ elastic shear modulus (diagnosed quantitatively across the IR gap and UV saturation regimes), the irreducibility of $H_g(\mathbf{5})$ under $\Ih$ guarantees that a single $SO(3)$-isotropic counterterm removes all five graviton mass components simultaneously, recovering the continuum Dirac Einstein--Hilbert stiffness to $+3.6\%\text{--}+4.9\%$ ($50.8\times$ sharper than $\mathbb{Z}^3$) with unified coupling ratio $0.332$.
+    \item \textbf{Real-space 3D fermionic entanglement closes Paper~3B's primary gap}: Measuring $\alphahalf(E_8) = 0.05761$ establishes a universal $E_8/\mathbb{Z}^3$ geometric factor $0.934\text{--}0.953$ across spins $s = 0, 1/2, 1$ and pins the Wilson--Dirac spacing scale to $\kappaSM^{\mathrm{WD}} \in [4.73, 4.87]\,\lP$.
+\end{enumerate}
+
+\paragraph{Outlook and Reproducibility Statement.}
+Two clear next steps follow directly from our boundaries: replacing Wilson--Dirac by a doubler-free 3D overlap / Ginsparg--Wilson operator to isolate single-cone $\eta_{1/2}^{\mathrm{ov}}$ and chiral gauge coupling, and coupling the one-loop spectral action to dynamical vertex/Regge fluctuations to test whether background elasticity relaxes dynamically. Both engines (\path{e8_stage0a_spectral_action_smoke.rs} and \path{e8_stage0b_induced_gravity_smoke.rs}) are single-file, zero-external-dependency Rust programs compiling cleanly with \texttt{rustc -O} ($0$ errors, $0$ warnings). Complete source code, all archived logs (\texttt{smoke}, \texttt{n64}, \texttt{offorigin}, \texttt{ergodicity}, \texttt{stage0b\_smoke}, \texttt{v1.2}), figure scripts, and automated CI checks will be archived publicly with a permanent Zenodo Concept DOI upon release.
+
+% ============================================================================
+\appendix
+\section{Spin-Connection Sign Verification and $C^3$ Window Normalization}
+\label{app:details}
+% ============================================================================
+
+Because the Levi-Civita connection in Eq.~\eqref{eq:spin_conn} is assembled from central finite differences ($h_{\mathrm{fd}} = 10^{-5}$), its IEEE-754 \texttt{f64} roundoff floor is $\varepsilon_{\mathrm{mach}}/(2 h_{\mathrm{fd}}) \approx 1.1\times 10^{-11}$. Four layered gates lock every term and sign:
+\begin{itemize}
+    \item \textbf{Gate~G2b-1} ($g = I$, random vertex $S_u \in SU(2)$, exact $\Uspin = S_u^\dagger S_v$): $\max|H_W - S^\dagger H_0 S| = 1.351\times 10^{-15}$, proving exact Hermiticity and left--right symmetrization of Eq.~\eqref{eq:h_kin} and Eq.~\eqref{eq:h_wil}.
+    \item \textbf{Gate~G2b-2i} (flat linear Abelian frame rotation $\varphi_z(\mathbf{x}) = \mathbf{c}\cdot\mathbf{x}$): $\max|\Uspin^{\mathrm{mid}} - S_u^\dagger S_v| = 1.447\times 10^{-11}$, hitting the FD roundoff floor.
+    \item \textbf{Gate~G2b-2ii} (smooth non-Abelian frame rotation $\boldsymbol{\varphi}(\mathbf{x}) = W(r)(0.3 x, 0.2 y, 0.25 z)$): correct sign $+\omega$ yields $S'' = +1.392\times 10^{-3}$ versus flipped sign $-\omega$ giving $+6.719\times 10^{-1}$ ($483\times$ suppression).
+    \item \textbf{Gate~G2b-3} (curved TT metric $\varepsilon = 10^{-3}$): $\max_{i,a,b}|\omega_{iab} + \omega_{iba}| = 2.341\times 10^{-11}$, locking the Christoffel $\Gamma^k_{ij}$ term independently of flat-space checks.
+\end{itemize}
+For the radial window $W_p(r) = \cos^{p}(\frac{\pi r}{2 R_{\mathrm{win}}})$ ($r < R_{\mathrm{win}}$), the $C^1$ window $W_2$ ($p = 2$) has discontinuous second derivative $W_2''(R_{\mathrm{win}}^-) = +2(\frac{\pi}{2 R_{\mathrm{win}}})^2 \neq 0$, injecting a boundary shock shell into $\nabla(\nabla\times[W_2\hat{\boldsymbol{\varepsilon}}\cos])$ ($\Delta^{(2)}V = -1.05$ on $E_8$, $-0.38$ on $\mathbb{Z}^3$). Upgrading to the $C^3$ window $W_4$ ($p = 4$) enforces $W_4 = W_4' = W_4'' = W_4''' = 0$ at $r = R_{\mathrm{win}}$, shrinking $\Delta^{(2)}V$ by $14\times$ ($E_8$) and $425\times$ ($\mathbb{Z}^3$) while keeping $\sum_u V_u W_4(r_u)^2 = 8.556$ ($E_8$) / $8.456$ ($\mathbb{Z}^3$) synchronized identically across $N_h$, $S''_0$, and $c_{\mathrm{shear}}$.
+
+\section*{Acknowledgments}
+The author acknowledges the use of AI-assisted large language models for code review, algebraic cross-checking, and manuscript editing. All scientific decisions, numerical executions, physical interpretations, and final verification of every reported number were performed by the author.
+
+% ============================================================================
+\begin{thebibliography}{99}
+
+\bibitem{Collins2004}
+J.~Collins, A.~Perez, D.~Sudarsky, L.~Urrutia, and H.~Vucetich,
+\textit{Lorentz invariance and quantum gravity: An additional fine-tuning problem?},
+Phys.\ Rev.\ Lett.\ \textbf{93}, 191301 (2004), \texttt{arXiv:gr-qc/0403053}.
+
+\bibitem{Sakharov1967}
+A.~D.~Sakharov,
+\textit{Vacuum quantum fluctuations in curved space and the theory of gravitation},
+Sov.\ Phys.\ Dokl.\ \textbf{12}, 1040 (1968) [Gen.\ Rel.\ Grav.\ \textbf{32}, 365 (2000)].
+
+\bibitem{Visser2002}
+M.~Visser,
+\textit{Sakharov's induced gravity: A modern perspective},
+Mod.\ Phys.\ Lett.\ A \textbf{17}, 977 (2002), \texttt{arXiv:gr-qc/0204062}.
+
+\bibitem{ChamseddineConnes1997}
+A.~H.~Chamseddine and A.~Connes,
+\textit{The spectral action principle},
+Commun.\ Math.\ Phys.\ \textbf{186}, 731 (1997), \texttt{arXiv:hep-th/9606001}.
+
+\bibitem{ChamseddineConnes2008}
+A.~H.~Chamseddine and A.~Connes,
+\textit{Why the Standard Model},
+J.\ Geom.\ Phys.\ \textbf{58}, 38 (2008), \texttt{arXiv:0706.3688}.
+
+\bibitem{Kleinert1989}
+H.~Kleinert,
+\textit{Gauge Fields in Condensed Matter, Vol.~II: Stresses and Defects},
+World Scientific, Singapore (1989).
+
+\bibitem{Rubakov2004}
+V.~A.~Rubakov,
+\textit{Lorentz-violating graviton masses: Getting around ghosts, low strong coupling scale and VDVZ discontinuity},
+\texttt{arXiv:hep-th/0407104} (2004).
+
+\bibitem{Paper2}
+Y.-F.~Chen,
+\textit{Lattice field theory on three-dimensional $E_8 \to H_3$ icosahedral quasicrystals: real-time gauge--Higgs--fermion dynamics, $\ell = 4$ isotropy audits, and non-periodic regulator trade-offs},
+Zenodo Concept DOI \texttt{10.5281/zenodo.24734895} (2026).
+
+\bibitem{Paper3A}
+Y.-F.~Chen,
+\textit{Conforming Regge gravity, spin-2 isotropy, and near-horizon echo screening on a three-dimensional $E_8 \to H_3$ quasicrystal},
+Zenodo Concept DOI \texttt{10.5281/zenodo.24750508} (2026).
+
+\bibitem{Paper3B}
+Y.-F.~Chen,
+\textit{Multi-spin entanglement area laws, boost-window isotropy, and continuum UV-universality audits of one-loop black-hole entropy on a three-dimensional $E_8 \to H_3$ quasicrystal regulator},
+Zenodo Concept DOI \texttt{10.5281/zenodo.24759523} (2026).
+
+\bibitem{Hirani2003}
+A.~N.~Hirani,
+\textit{Discrete Exterior Calculus},
+Ph.D.\ thesis, California Institute of Technology (2003).
+
+\bibitem{Elser1985}
+V.~Elser,
+\textit{Indexing problems in quasicrystal diffraction},
+Phys.\ Rev.\ B \textbf{32}, 4892 (1985).
+
+\bibitem{KatzDuneau1986}
+A.~Katz and M.~Duneau,
+\textit{Quasiperiodic patterns and icosahedral symmetry},
+J.\ Phys.\ (Paris) \textbf{47}, 181 (1986).
+
+\bibitem{Peschel2003}
+I.~Peschel,
+\textit{Calculation of reduced density matrices from correlation functions},
+J.\ Phys.\ A \textbf{36}, L205 (2003), \texttt{arXiv:cond-mat/0212631}.
+
+\bibitem{CasiniHuerta2009}
+H.~Casini and M.~Huerta,
+\textit{Entanglement entropy in free quantum field theory},
+J.\ Phys.\ A \textbf{42}, 504007 (2009), \texttt{arXiv:0905.2562}.
+
+\end{thebibliography}
+
+\end{document}

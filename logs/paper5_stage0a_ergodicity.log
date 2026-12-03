@@ -1,0 +1,30 @@
+
+[ergodicity] Stage 0a spatial-average (unique-ergodicity) test
+[ergodicity] R_box = 8.2, R_int = 5.2, R_win = 3.00, |x_c| = 0.70, M = 8, 8 dirs, k0 = 0.55, Lam = 1.20
+[ergodicity] buffer |x_c| + R_win = 3.700 < R_int = 5.20
+[ergodicity] E8: V = 645, 4V = 2580, div = 2.62e-15, herm = 0.00e0, eigen residual = 1.30e-14 (65.4s)
+[ergodicity] Z3: V = 619, 4V = 2476, div = 0.00e0, herm = 0.00e0, eigen residual = 1.28e-14 (58.3s)
+[ergodicity] E8 centre 1 x = (+0.699,+0.000,+0.044): mean Z = -7.551513e-2, CV = 0.1439%
+[ergodicity] E8 centre 2 x = (-0.507,+0.464,+0.131): mean Z = -7.552782e-2, CV = 0.1291%
+[ergodicity] E8 centre 3 x = (+0.058,-0.662,+0.219): mean Z = -7.549337e-2, CV = 0.1284%
+[ergodicity] E8 centre 4 x = (+0.383,+0.500,+0.306): mean Z = -7.548748e-2, CV = 0.1341%
+[ergodicity] E8 centre 5 x = (-0.570,-0.101,+0.394): mean Z = -7.553257e-2, CV = 0.1415%
+[ergodicity] E8 centre 6 x = (+0.429,-0.273,+0.481): mean Z = -7.550769e-2, CV = 0.1301%
+[ergodicity] E8 centre 7 x = (-0.106,+0.394,+0.569): mean Z = -7.552204e-2, CV = 0.1346%
+[ergodicity] E8 centre 8 x = (-0.112,-0.216,+0.656): mean Z = -7.551853e-2, CV = 0.1414%
+[ergodicity] E8 scan done in 504.4s
+[ergodicity] E8 single-centre CV: mean 0.1354%, min 0.1284%, max 0.1439%
+[ergodicity] Z3 centre 1 x = (+0.699,+0.000,+0.044): mean Z = -7.050494e-2, CV = 0.1399%
+[ergodicity] Z3 centre 2 x = (-0.507,+0.464,+0.131): mean Z = -7.086904e-2, CV = 0.1416%
+[ergodicity] Z3 centre 3 x = (+0.058,-0.662,+0.219): mean Z = -7.063762e-2, CV = 0.1430%
+[ergodicity] Z3 centre 4 x = (+0.383,+0.500,+0.306): mean Z = -7.093570e-2, CV = 0.1414%
+[ergodicity] Z3 centre 5 x = (-0.570,-0.101,+0.394): mean Z = -7.081480e-2, CV = 0.1421%
+[ergodicity] Z3 centre 6 x = (+0.429,-0.273,+0.481): mean Z = -7.093340e-2, CV = 0.1428%
+[ergodicity] Z3 centre 7 x = (-0.106,+0.394,+0.569): mean Z = -7.081854e-2, CV = 0.1429%
+[ergodicity] Z3 centre 8 x = (-0.112,-0.216,+0.656): mean Z = -7.066331e-2, CV = 0.1432%
+[ergodicity] Z3 scan done in 652.0s
+[ergodicity] Z3 single-centre CV: mean 0.1421%, min 0.1399%, max 0.1432%
+[ergodicity] m = 1: E8 CV(Z_bar) = 0.1439%, Z3 CV(Z_bar) = 0.1399%, ratio Z3/E8 = 0.972
+[ergodicity] m = 2: E8 CV(Z_bar) = 0.1105%, Z3 CV(Z_bar) = 0.1407%, ratio Z3/E8 = 1.273
+[ergodicity] m = 4: E8 CV(Z_bar) = 0.0510%, Z3 CV(Z_bar) = 0.1412%, ratio Z3/E8 = 2.769
+[ergodicity] m = 8: E8 CV(Z_bar) = 0.0129%, Z3 CV(Z_bar) = 0.1418%, ratio Z3/E8 = 11.012

@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "If you use this software or the accompanying manuscript, please cite both."
+title: "e8-quasicrystal-spectral-action: one-loop spectral action, radiative isotropy protection and induced Einstein gravity on a 3D cut-and-project icosahedral quasicrystal"
+abstract: >-
+  Two zero-dependency Rust engines computing the exact one-loop spectral action of a
+  metric- and gauge-covariant Voronoi-DEC Wilson-Dirac operator on the canonical
+  D6 subset of E8 -> H3 icosahedral quasicrystal and on an equal-density Z^3 control:
+  the Collins-2004 one-loop anomaly test, off-origin spatial self-averaging, induced
+  Einstein-Hilbert gravity with I_h Schur protection, the fixed-lattice diffeomorphism
+  No-Go, and the 3D fermionic entanglement area law.
+authors:
+  - family-names: "Chen"
+    given-names: "Yen-Fu"
+    email: "dev@jecision.com"
+    affiliation: "Jecision Co., Ltd."
+    orcid: "https://orcid.org/0009-0007-5349-6846"
+version: 1.0.0
+date-released: "2026-12-03"
+license: MIT
+repository-code: "https://github.com/kqalea/e8-quasicrystal-spectral-action"
+url: "https://github.com/kqalea/e8-quasicrystal-spectral-action"
+keywords:
+  - spectral action
+  - quasicrystals
+  - E8 lattice
+  - discrete exterior calculus
+  - induced gravity
+  - lattice field theory
+  - entanglement entropy
+  - hep-th

@@ -1,0 +1,48 @@
+{
+  "title": "One-Loop Spectral Action, Radiative Isotropy Protection, and Induced Einstein Gravity on a Three-Dimensional Cut-and-Project Icosahedral Quasicrystal",
+  "description": "Archival release of two zero-external-dependency Rust engines that evaluate the exact one-loop spectral action of a single metric- and gauge-covariant Voronoi-DEC Wilson-Dirac operator on the canonical D6 subset of E8 -> H3 icosahedral quasicrystal and on an equal-density Z^3 control.<br><br>CONTENTS: the two engines, the six execution logs the manuscript cites, four pure-pgfplots figure sources, the 17-page manuscript, and a 134-quantity number-traceability gate.<br><br>GAUGE SECTOR (a_4): exact U(1) link covariance gives photon masslessness at the 1e-13 level; the Collins-2004 one-loop test over 64 hemisphere Fibonacci directions with unbiased 28-harmonic OLS de-aliasing suppresses the l = 4 birefringence of the equal-density cubic control by 2.27e8, with exact I_h orbit invariance at 8.8e-14; eight off-origin windows in an expanded cavity collapse the E8 directional CV by 11.2x (proportional to m^-1.16) from 0.1439% to 0.0129% while the Z^3 l = 4 mode stays frozen at 0.1418%.<br><br>GRAVITY SECTOR (a_2): under unimodular transverse-traceless metric waves the induced Einstein-Hilbert stiffness lands at +1.884e-2 (W_2) and +1.861e-2 (W_4) against the continuum +1.796e-2 (+4.9% / +3.6%), while Z^3 blows up towards low k_0 with 50.8x worse directional CV because O_h splits the five-dimensional spin-2 space into E_g + T_2g; under I_h the space H_g(5) is irreducible, so a single isotropic counterterm is the only invariant one. A fixed-vertex mesh inevitably breaks continuous diffeomorphisms, and the measured eta_diff = 20-807 is reported as a quantitative No-Go; the naive global Lambda^5.2 slope is shown to be a gapped heat-kernel artefact whose piecewise slopes (3.96 then 2.59) bracket the Lambda^3 dimension.<br><br>FERMION AREA LAW: the negative-energy sea projector of the same free operator gives alpha_1/2^eff = 0.057608 against 0.061147 on Z^3 (ratio 0.9421, matching 0.9529 for scalars and 0.9335 for Maxwell modes in Paper 3B), a UV-doubler-dressed weight eta_1/2^WD = 2.1384 (Z^3 control 2.1630, 1.1% agreement), and the updated conditional spacing benchmark kappa_SM^WD = 4.874 l_P (4.726 l_P with the Paper 3B Scheme C Maxwell weight).<br><br>All 17 precision gates are printed with measured values and thresholds; both engines compile at 0 error / 0 warning; every headline number is traced to a shipped log by tools/verify_paper5_numbers.py. Code is MIT; manuscript, figures and logs are CC BY 4.0.",
+  "creators": [
+    {
+      "name": "Chen, Yen-Fu",
+      "affiliation": "Jecision Co., Ltd.",
+      "orcid": "0009-0007-5349-6846"
+    }
+  ],
+  "keywords": [
+    "spectral action",
+    "quasicrystals",
+    "E8 lattice",
+    "discrete exterior calculus",
+    "induced gravity",
+    "lattice field theory",
+    "entanglement entropy",
+    "hep-th"
+  ],
+  "license": "MIT",
+  "upload_type": "software",
+  "access_right": "open",
+  "language": "eng",
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/kqalea/e8-quasicrystal-spectral-action",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "10.5281/zenodo.24734895",
+      "relation": "references",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.5281/zenodo.24750508",
+      "relation": "references",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.5281/zenodo.24759523",
+      "relation": "references",
+      "scheme": "doi"
+    }
+  ],
+  "communities": []
+}

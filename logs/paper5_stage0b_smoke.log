@@ -1,0 +1,68 @@
+=========================================================================
+Paper 5 Stage 0b [Checkpoint 1]: covariant DEC Wilson-Dirac under a 3D metric
+  canonical D6 subset of E8 -> H3: w_perp = 0.80, R_box = 7.50, R_int = 4.50
+  m_0 = 0.05, r_W = 1.00, R_win = 3.80, h_fd = 1.0e-5, eta = 1.0e-3
+=========================================================================
+
+[geom] E8/H3: V_int = 303, E_int = 1290, 4V = 1212, a_eff = 1.029790, mean coordination = 8.515, build 0.01s
+[geom] Voronoi divergence closure = 2.078e-15
+
+[G1b] flat limit: max |H_W[I] - H_0^(Stage0a)| = 1.144e-16 (scale 3.455e0), threshold 1e-14 (0.01s)
+[G1b] TT metric Hermiticity: max |H - H^dag| = 0.000e0 (rel 0.000e0), threshold 1e-14 (0.01s)
+[G1b] TT unimodularity: max |sqrt(det g) - 1| = 1.110e-16, threshold 1e-14
+
+[eig] E8 free spectrum 1212 x 1212 in 7.68s: residual 9.211e-15, orthonormality 1.688e-14, min |lambda| = 0.514820
+[G2b-1] random SU(2) frame covariance: max |H_W - S^dag H_0 S| = 1.351e-15, threshold 1e-14 (0.02s)
+[G2b-2i] linear Abelian rotation: max |U_spin^mid - S_u^dag S_v| = 1.447e-11, threshold 1e-10 (0.00s)
+[G2b-2i]   note: the connection is built from central differences (h = 1.0e-5);
+[G2b-2i]   the roundoff floor of (f(x+h)-f(x-h))/(2h) is about eps/(2h) = 1.1e-11,
+[G2b-2i]   so 1e-10 is the attainable precision of this gate, not 1e-12
+[G2b-2ii] smooth non-Abelian frame rotation (Lam = 1.20): S''(+omega) = +1.391747e-3, S''(-omega) = +6.719432e-1, ratio = 2.071e-3 (threshold 0.1) (0.65s)
+
+[G3b] small cavity V = 61 (4V = 244): Duhamel S'' = -3.23159456e-1
+[G3b] eps = 1.0e-3: S''_FD = -3.23159436e-1, S''_Duhamel = -3.23159456e-1, rel = 6.271e-8 (threshold 1e-4)
+[G3b] eps = 5.0e-4: S''_FD = -3.23155437e-1, S''_Duhamel = -3.23159456e-1, rel = 1.244e-5 (threshold 1e-4)
+[G3b] small-cavity block total 0.28s
+
+[G2b-3] curved TT connection antisymmetry: max |omega_iab + omega_iba| = 2.341e-11, threshold 1e-10
+
+[G2b-4] packed cos+i sin vs separate phases: S''_packed = -4.00930040e-1, S''_sep = -4.00930040e-1, rel = 4.846e-15, threshold 1e-12
+
+[cp2] direction budget: n_main = 8, n_side = 2 (P5B_NMAIN / P5B_NSIDE)
+[dbg] E8 orbit s2 (rel to first): [0.0, 4.097926228658009e-6, 2.594111967895033e-5, 1.0209466537329873e-5, 3.82447916913873e-6, 9.279206282781642e-6, 8.402038542703973e-6]
+[dbg] E8 k0=0.35: div0 S''_diff = -1.093700e1, c0*d2V = -1.048309e0, resid = -9.888693e0; comp S'' = +4.436018e0, c0*d2V = -1.771448e-16, resid = +4.436018e0
+[dbg] E8 k0=0.55: div0 S''_diff = -5.059492e0, c0*d2V = -5.271983e-1, resid = -4.532294e0; comp S'' = +2.049232e0, c0*d2V = +9.734401e-18, resid = +2.049232e0
+[dbg] E8 k0=0.75: div0 S''_diff = -3.331364e0, c0*d2V = -3.705591e-1, resid = -2.960804e0; comp S'' = +1.379011e0, c0*d2V = +2.288551e-17, resid = +1.379011e0
+[cp2] E8: k0=0 TT window background S''_0 = -4.783539e-1
+[cp2] E8: N_h = 6.360204e-1 / 1.570581e0 / 2.920502e0
+[cp2] E8: Z_grav_wave 0.35 = +1.929374e-2 (CV 4.718e-1%), 0.55 = +1.883902e-2 (CV 7.337e-1%), 0.75 = +1.832128e-2 (CV 5.134e-1%)
+[cp2] E8: raw TT S'' = -4.660827e-1 / -4.487657e-1 / -4.248465e-1
+[cp2] E8: rho_0(Lam=1.20, core r<=3.0) = 1.614045e-1
+[cp2] E8: eta_diff(div0) = 8.068e2 / 1.539e2 / 5.579e1
+[cp2] E8: eta_diff(comp) = 3.615e2 / 6.926e1 / 2.577e1
+[cp2] E8: block total 25.8s
+[G4b] E8 I_h orbit of Z_grav: max relative deviation = 2.594e-5, threshold 1e-4
+[G4b]   note: the deviation is set by the f64 roundoff of the eta^2 extraction
+[G4b]   (measured 2.6e-5 at eta = 1e-3 and 1.4e-4 at eta = 5e-4, i.e. it grows as eta falls),
+[G4b]   not by a point-group asymmetry; the same test on Z3 breaks at the percent level
+
+[cp2] Z3: V = 389, 4V = 1556, eigen residual 1.118e-14
+[dbg] Z3 orbit s2 (rel to first): [0.0, 0.09084129744037998, 0.00440898643803945, 0.24225906071139797, 0.2113079106319991, 3.456399402931039e-5, 6.877409630364107e-7]
+[dbg] Z3 k0=0.35: div0 S''_diff = -5.606042e0, c0*d2V = -3.830280e-1, resid = -5.223014e0; comp S'' = +1.074684e1, c0*d2V = -2.149405e-17, resid = +1.074684e1
+[dbg] Z3 k0=0.55: div0 S''_diff = -2.388081e0, c0*d2V = -2.093962e-1, resid = -2.178685e0; comp S'' = +5.563915e0, c0*d2V = +1.579557e-16, resid = +5.563915e0
+[dbg] Z3 k0=0.75: div0 S''_diff = -1.707953e0, c0*d2V = -1.557240e-1, resid = -1.552229e0; comp S'' = +4.222897e0, c0*d2V = +5.671654e-18, resid = +4.222897e0
+[cp2] Z3: k0=0 TT window background S''_0 = -3.834447e-1
+[cp2] Z3: N_h = 6.337319e-1 / 1.564930e0 / 2.909993e0
+[cp2] Z3: Z_grav_wave 0.35 = +1.054763e-1 (CV 5.622e1%), 0.55 = +5.187232e-2 (CV 3.724e1%), 0.75 = +3.045356e-2 (CV 3.385e1%)
+[cp2] Z3: raw TT S'' = -3.166010e-1 / -3.022681e-1 / -2.948250e-1
+[cp2] Z3: rho_0(Lam=1.20, core r<=3.0) = 1.406937e-1
+[cp2] Z3: eta_diff(div0) = 7.974e1 / 2.832e1 / 1.946e1
+[cp2] Z3: eta_diff(comp) = 1.608e2 / 6.854e1 / 4.765e1
+[cp2] Z3: block total 49.9s
+[G4b] Z3 under the same I_h rotations: max relative deviation = 2.423e-1 (expected symmetry breaking)
+[cp2] CV ratio Z3/E8 at k0=0.55: 5.076e1
+[cp2] E8 Z_grav(0.55) = +1.883902e-2 vs continuum target +1.795e-2
+[cp2] Stage-0a reference Z_YM_wave(0.55) = 3.9366e-2 => Z_grav/(Lam^2 Z_YM) = 0.3323
+[cp2] timing 90.3s
+
+[stage 0b] Checkpoint 1 + 2 complete, total 99.01s

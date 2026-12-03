@@ -1278,8 +1278,8 @@ fn spin_w<F: Fn(Vec3) -> FrameAt>(frame_of: &F, xm: Vec3, dx: Vec3) -> [f64; 3] 
             for c in 0..3 {
                 let mut s = 0.0_f64;
                 for j in 0..3 {
-                    let mut inner = dei[i][j][c];
-                    for k in 0..3 { inner += gam[j][i][k] * f0.e_inv[k][c]; }
+                    let mut inner = dei[i][c][j];
+                    for k in 0..3 { inner += gam[j][i][k] * f0.e_inv[c][k]; }
                     s += f0.e_low[a][j] * inner;
                 }
                 om[i][a][c] = s;
@@ -1293,7 +1293,7 @@ fn spin_w<F: Fn(Vec3) -> FrameAt>(frame_of: &F, xm: Vec3, dx: Vec3) -> [f64; 3] 
                 for c in 0..3 {
                     // sign convention fixed by the exact covariance gate G2b-1:
                     // U_spin(u,v) = S_u^dag S_v must be the parallel transporter
-                    w[c] -= 0.5 * levi_civita(a, b, c) * om[i][a][b] * comp(dx, i);
+                    w[c] += 0.5 * levi_civita(a, b, c) * om[i][a][b] * comp(dx, i);
                 }
             }
         }
@@ -1322,8 +1322,8 @@ fn omega_tensor<F: Fn(Vec3) -> FrameAt>(frame_of: &F, xm: Vec3) -> [[[f64; 3]; 3
             for c in 0..3 {
                 let mut s = 0.0_f64;
                 for j in 0..3 {
-                    let mut inner = dei[i][j][c];
-                    for k in 0..3 { inner += gam[j][i][k] * f0.e_inv[k][c]; }
+                    let mut inner = dei[i][c][j];
+                    for k in 0..3 { inner += gam[j][i][k] * f0.e_inv[c][k]; }
                     s += f0.e_low[a][j] * inner;
                 }
                 om[i][a][c] = s;
@@ -1636,6 +1636,67 @@ fn tr_f_matrix(h: &[Cpx], n: usize, lam: f64) -> f64 {
 }
 
 /// Assemble from an arbitrary frame family (used by the frame-rotation gates).
+/// [G2b-5] covariant-constant Dirac matrices: max ||grad_i gamma^j|| over all edges,
+/// with gamma^j = sum_a e_a{}^j sigma_a and Omega_i = (i/2) w_i.sigma.
+fn g2b5_residual<F: Fn(Vec3) -> FrameAt>(dec: &DecComplex, fo: &F) -> f64 {
+    let sig = [
+        [[Cpx::zero(), Cpx::new(1.0, 0.0)], [Cpx::new(1.0, 0.0), Cpx::zero()]],
+        [[Cpx::zero(), Cpx::new(0.0, -1.0)], [Cpx::new(0.0, 1.0), Cpx::zero()]],
+        [[Cpx::new(1.0, 0.0), Cpx::zero()], [Cpx::zero(), Cpx::new(-1.0, 0.0)]],
+    ];
+    let mut mx = 0.0_f64;
+    for &(u, v) in dec.edges.iter() {
+        let xm = dec.pos[u].add(dec.pos[v]).scale(0.5);
+        let f0 = fo(xm);
+        let (dei, dg) = frame_derivs(fo, xm);
+        let gi = frame_ginv(&f0);
+        let mut gam = [[[0.0_f64; 3]; 3]; 3];
+        for i in 0..3 {
+            for k in 0..3 {
+                for j in 0..3 {
+                    let mut s = 0.0;
+                    for l in 0..3 { s += gi[j][l] * (dg[i][k][l] + dg[k][i][l] - dg[l][i][k]); }
+                    gam[j][i][k] = 0.5 * s;
+                }
+            }
+        }
+        let mut wm = [[0.0_f64; 3]; 3];
+        for i in 0..3 {
+            let e = match i { 0 => Vec3::new(1.0, 0.0, 0.0), 1 => Vec3::new(0.0, 1.0, 0.0), _ => Vec3::new(0.0, 0.0, 1.0) };
+            wm[i] = spin_w(fo, xm, e);
+        }
+        for i in 0..3 {
+            for j in 0..3 {
+                let mut r = [[Cpx::zero(); 2]; 2];
+                for a in 0..3 {
+                    let mut cc = dei[i][a][j];
+                    for k in 0..3 { cc += gam[j][i][k] * f0.e_inv[a][k]; }
+                    for rr in 0..2 { for q in 0..2 { r[rr][q] = r[rr][q].add(sig[a][rr][q].scale(cc)); } }
+                }
+                let mut gj = [[Cpx::zero(); 2]; 2];
+                for a in 0..3 {
+                    for rr in 0..2 { for q in 0..2 { gj[rr][q] = gj[rr][q].add(sig[a][rr][q].scale(f0.e_inv[a][j])); } }
+                }
+                let mut om = [[Cpx::zero(); 2]; 2];
+                for a in 0..3 {
+                    for rr in 0..2 { for q in 0..2 { om[rr][q] = om[rr][q].add(sig[a][rr][q].mul(Cpx::new(0.0, 0.5 * wm[i][a]))); } }
+                }
+                let mut comm = [[Cpx::zero(); 2]; 2];
+                for rr in 0..2 {
+                    for q in 0..2 {
+                        let mut s2 = Cpx::zero();
+                        for k in 0..2 { s2 = s2.add(om[rr][k].mul(gj[k][q])).sub(gj[rr][k].mul(om[k][q])); }
+                        comm[rr][q] = s2;
+                    }
+                }
+                for rr in 0..2 { for q in 0..2 { r[rr][q] = r[rr][q].add(comm[rr][q]); } }
+                for rr in 0..2 { for q in 0..2 { mx = mx.max(r[rr][q].norm2().sqrt()); } }
+            }
+        }
+    }
+    mx
+}
+
 fn assemble_frame_family<F: Fn(Vec3) -> FrameAt>(dec: &DecComplex, frame_of: &F, flip: bool) -> Vec<Cpx> {
     let nv = dec.pos.len();
     let frames: Vec<FrameAt> = (0..nv).map(|u| frame_of(dec.pos[u])).collect();
@@ -1660,7 +1721,7 @@ fn rotation_frame(r: [[f64; 3]; 3]) -> FrameAt {
     for i in 0..3 {
         for j in 0..3 { de[i][j] = ei[i][j] - if i == j { 1.0 } else { 0.0 }; }
     }
-    FrameAt { e_low: r, e_inv: ei, sqrt_g: 1.0, delta_ij: [[0.0; 3]; 3], delta_e_inv: de, delta_g: [[0.0; 3]; 3] }
+    FrameAt { e_low: ei, e_inv: ei, sqrt_g: 1.0, delta_ij: [[0.0; 3]; 3], delta_e_inv: de, delta_g: [[0.0; 3]; 3] }
 }
 
 fn identity_frame() -> FrameAt {
@@ -1900,7 +1961,7 @@ fn main() {
     assert!(dev_u < 1e-10, "G2b-2(i) failed: {:.3e}", dev_u);
 
     let phi0 = |x: Vec3| -> Vec3 {
-        let (w, _, _) = w_derivs(x.norm(), rw());
+        let (w, _, _) = w4_derivs(x.norm(), rw());
         Vec3::new(0.3 * x.x, 0.2 * x.y, 0.25 * x.z).scale(w)
     };
     let frame_lam = |x: Vec3, lam: f64| -> FrameAt {
@@ -1909,15 +1970,36 @@ fn main() {
         rotation_frame(r)
     };
     let t6 = Instant::now();
+    {
+        let mut mx = 0.0_f64;
+        for &(u, v) in e8.edges.iter() {
+            let dx = e8.pos[v].sub(e8.pos[u]);
+            let m = magnus_u2(&|x| frame_lam(x, ETA), e8.pos[u], dx);
+            let su = su2_exp(phi0(e8.pos[u]).scale(ETA));
+            let sv = su2_exp(phi0(e8.pos[v]).scale(ETA));
+            let exact = u2_mul(u2_dagger(su), sv);
+            for r in 0..2 {
+                for c in 0..2 { mx = mx.max(m[r][c].sub(exact[r][c]).norm2().sqrt()); }
+            }
+        }
+        println!("[G2b-2ii] max |U_spin^Magnus - S_u^dag S_v| = {:.3e}", mx);
+    }
     let mut s2_sign = [0.0_f64; 2];
+    let (eta1, eta2) = (1.0e-3_f64, 2.0e-3_f64);
     for (fi, flip) in [false, true].iter().enumerate() {
-        let hp = assemble_frame_family(&e8, &|x| frame_lam(x, ETA), *flip);
-        let hm = assemble_frame_family(&e8, &|x| frame_lam(x, -ETA), *flip);
+        let hp1 = assemble_frame_family(&e8, &|x| frame_lam(x, eta1), *flip);
+        let hm1 = assemble_frame_family(&e8, &|x| frame_lam(x, -eta1), *flip);
+        let hp2 = assemble_frame_family(&e8, &|x| frame_lam(x, eta2), *flip);
+        let hm2 = assemble_frame_family(&e8, &|x| frame_lam(x, -eta2), *flip);
         let mut h1 = vec![Cpx::zero(); n * n];
         let mut h2 = vec![Cpx::zero(); n * n];
         for i in 0..n * n {
-            h1[i] = hp[i].sub(hm[i]).scale(1.0 / (2.0 * ETA));
-            h2[i] = hp[i].sub(h_id[i].scale(2.0)).add(hm[i]).scale(1.0 / (ETA * ETA));
+            let d1a = hp1[i].sub(hm1[i]).scale(1.0 / (2.0 * eta1));
+            let d1b = hp2[i].sub(hm2[i]).scale(1.0 / (2.0 * eta2));
+            let d2a = hp1[i].sub(h_id[i].scale(2.0)).add(hm1[i]).scale(1.0 / (eta1 * eta1));
+            let d2b = hp2[i].sub(h_id[i].scale(2.0)).add(hm2[i]).scale(1.0 / (eta2 * eta2));
+            h1[i] = d1a.scale(4.0).sub(d1b).scale(1.0 / 3.0);
+            h2[i] = d2a.scale(4.0).sub(d2b).scale(1.0 / 3.0);
         }
         let (_a, _b, tot) = duhamel_mats(&h1, &h2, &ev, &vecs, n, LAM_MAIN);
         s2_sign[fi] = tot;
@@ -1993,6 +2075,16 @@ fn main() {
         println!("\n[G2b-4] packed cos+i sin vs separate phases: S''_packed = {:+.8e}, S''_sep = {:+.8e}, rel = {:.3e}, threshold 1e-12",
                  packed, sep, rel);
         assert!(rel < 1e-12, "G2b-4 failed: {:.3e}", rel);
+    }
+
+    // ---------------- [G2b-5] covariant constant Dirac matrices ----------------
+    {
+        let fo_tt = |x: Vec3| frame_from_delta_g(fam_tt.delta_g(x));
+        let r1 = g2b5_residual(&e8, &fo_tt);
+        let fo_rot = |x: Vec3| frame_lam(x, 1.0e-3);
+        let r2 = g2b5_residual(&e8, &fo_rot);
+        println!("\n[G2b-5] covariant constant Dirac matrices: TT metric max ||grad gamma|| = {:.3e}, non-Abelian rotation max ||grad gamma|| = {:.3e}, threshold 1e-11", r1, r2);
+        assert!(r1 < 1e-11 && r2 < 1e-11, "G2b-5 failed: {:.3e} / {:.3e}", r1, r2);
     }
 
     // ---------------- Stage 0b v1.1 three-in-one diagnostic (--v11) -------------

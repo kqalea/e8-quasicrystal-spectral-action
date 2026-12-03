@@ -6,22 +6,22 @@ Paper 5 v2.0 gravity diagnostic (--v2-diag)
 
 [v2] n = 1212, window scan
 
-[v2] R_win = 2.80: sum V W4^2 = 3.263941e0, sum V |grad W4|^2 = 8.151909e0, S''_0 = -4.880665e-2, S''_0/sum V W4^2 = -1.495329e-2
-[v2]   k0 = 0.35: Z_grav = +1.611830e-2, resid_div0 = +4.950220e0, eta_diff = 3.0725e3
-[v2]   k0 = 0.55: Z_grav = +1.609133e-2, resid_div0 = +5.693151e0, eta_diff = 1.4334e3
-[v2]   k0 = 0.75: Z_grav = +1.606108e-2, resid_div0 = +6.761617e0, eta_diff = 9.1721e2
-[v2]   k0^2 -> 0 intercept Z_grav^wave(0) = +1.613273e-2 (slope -1.290744e-4)
+[v2] R_win = 2.80: sum V W4^2 = 3.263941e0, sum V |grad W4|^2 = 8.151909e0, S''_0 = -7.550184e-2, S''_0/sum V W4^2 = -2.313211e-2
+[v2]   k0 = 0.35: Z_grav = +1.240965e-2, resid_div0 = +4.527130e0, eta_diff = 3.6496e3
+[v2]   k0 = 0.55: Z_grav = +1.242587e-2, resid_div0 = +5.228000e0, eta_diff = 1.7045e3
+[v2]   k0 = 0.75: Z_grav = +1.244999e-2, resid_div0 = +6.228807e0, eta_diff = 1.0900e3
+[v2]   k0^2 -> 0 intercept Z_grav^wave(0) = +1.239830e-2 (slope 9.175812e-5)
 
-[v2] R_win = 3.30: sum V W4^2 = 5.515308e0, sum V |grad W4|^2 = 9.887436e0, S''_0 = -9.581723e-2, S''_0/sum V W4^2 = -1.737296e-2
-[v2]   k0 = 0.35: Z_grav = +1.557863e-2, resid_div0 = +2.479730e0, eta_diff = 9.4239e2
-[v2]   k0 = 0.55: Z_grav = +1.546300e-2, resid_div0 = +2.964779e0, eta_diff = 4.5969e2
-[v2]   k0 = 0.75: Z_grav = +1.531773e-2, resid_div0 = +3.617842e0, eta_diff = 3.0452e2
-[v2]   k0^2 -> 0 intercept Z_grav^wave(0) = +1.564750e-2 (slope -5.905401e-4)
+[v2] R_win = 3.30: sum V W4^2 = 5.515308e0, sum V |grad W4|^2 = 9.887436e0, S''_0 = -1.297302e-1, S''_0/sum V W4^2 = -2.352183e-2
+[v2]   k0 = 0.35: Z_grav = +1.035719e-2, resid_div0 = +2.213857e0, eta_diff = 1.2655e3
+[v2]   k0 = 0.55: Z_grav = +1.037018e-2, resid_div0 = +2.659639e0, eta_diff = 6.1490e2
+[v2]   k0 = 0.75: Z_grav = +1.039074e-2, resid_div0 = +3.235980e0, eta_diff = 4.0154e2
+[v2]   k0^2 -> 0 intercept Z_grav^wave(0) = +1.034753e-2 (slope 7.645037e-5)
 
-[v2] R_win = 3.80: sum V W4^2 = 8.556372e0, sum V |grad W4|^2 = 1.082728e1, S''_0 = -1.663888e-1, S''_0/sum V W4^2 = -1.944618e-2
-[v2]   k0 = 0.35: Z_grav = +1.602593e-2, resid_div0 = +1.076257e0, eta_diff = 2.5629e2
-[v2]   k0 = 0.55: Z_grav = +1.579255e-2, resid_div0 = +1.485939e0, eta_diff = 1.4541e2
-[v2]   k0 = 0.75: Z_grav = +1.549463e-2, resid_div0 = +1.978546e0, eta_diff = 1.0612e2
-[v2]   k0^2 -> 0 intercept Z_grav^wave(0) = +1.616707e-2 (slope -1.203129e-3)
+[v2] R_win = 3.80: sum V W4^2 = 8.556372e0, sum V |grad W4|^2 = 1.082728e1, S''_0 = -2.080048e-1, S''_0/sum V W4^2 = -2.430993e-2
+[v2]   k0 = 0.35: Z_grav = +9.496828e-3, resid_div0 = +8.906448e-1, eta_diff = 3.5790e2
+[v2]   k0 = 0.55: Z_grav = +9.496946e-3, resid_div0 = +1.262859e0, eta_diff = 2.0550e2
+[v2]   k0 = 0.75: Z_grav = +9.497618e-3, resid_div0 = +1.678270e0, eta_diff = 1.4686e2
+[v2]   k0^2 -> 0 intercept Z_grav^wave(0) = +9.496521e-3 (slope 1.852053e-6)
 
-[v2-diag] complete, 43.72s
+[v2-diag] complete, 28.72s

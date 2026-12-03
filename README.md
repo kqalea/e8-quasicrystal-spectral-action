@@ -5,132 +5,105 @@
 
 Two dependency-free Rust engines that evaluate the exact one-loop spectral action of a single
 metric- and gauge-covariant Voronoi–DEC Wilson–Dirac operator on a three-dimensional
-cut-and-project icosahedral quasicrystal, together with the negative-energy sea projector of the
-same free operator.
+cut-and-project icosahedral quasicrystal, together with the magnetic and electric stiffnesses and
+the spin-2 counterterm classification of the same operator.
 
-Reproducibility artifact for *One-Loop Spectral Action, Radiative Isotropy Protection, and
-Induced Einstein Gravity on a Three-Dimensional Cut-and-Project Icosahedral Quasicrystal*
-(manuscript in [`paper/`](paper/)).
+Reproducibility artifact for *Symmetry Constraints and Non-Periodic Limits of One-Loop Gauge and
+Spin-2 Counterterms on a Cut-and-Project Icosahedral Lattice* (manuscript in [`paper/`](paper/)).
+
+> **v2.0.0 Correction Notice.** The curved-metric gravity numbers published in
+> `v1.0.0` / `v1.0.1` (`Z_grav = +1.884e-2 / +1.861e-2`, `+4.9% / +3.6%`, `50.8x`,
+> `0.3323`, `v1.0 eta_diff`) are **formally retracted**: a three-line transposed-index
+> and flipped-sign defect in `stage0b` inverted the curved spin connection
+> (`omega -> -omega`) and violated `grad_i gamma^j = 0`. The defect is fixed in
+> `v2.0.0`, verified by the first-principles gate `G2b-5` (`grad_i gamma^j = 0` to
+> `7.32e-16`), and a full manifest is archived in
+> [`logs/RETRACTED_v1_gravity.md`](logs/RETRACTED_v1_gravity.md). Use `v2.0.0` via the
+> Concept DOI `10.5281/zenodo.24775982`.
 
 ## What this is
 
 Both engines run on the canonical `D_6 ⊂ E_8 → H_3` cut-and-project point set at perpendicular
 acceptance width `w_perp = 0.80`, normalised to unit number density, and on an equal-density
-`Z^3` control. The interior complex has `V_int = 303` sites (`4V = 1212`) in the canonical
-cavity and `V_int = 645` (`4V = 2580`) in the expanded ergodicity cavity. Every engine is a
-single `.rs` file using only `std`; both build at **0 error / 0 warning**.
+`Z^3` control. The canonical cavity has `V_int = 303` sites (`4V = 1212`); the density-aligned
+cavity has `V_int = 645` (`4V = 2580`). Every engine is a single `.rs` file using only `std`;
+both build at **0 error / 0 warning**.
 
-| engine | sector | what it does | log | wall clock |
-| --- | --- | --- | --- | --- |
-| `e8_stage0a_spectral_action_smoke` | gauge (`a_4`) | exact `U(1)` covariance and photon masslessness, Collins-2004 one-loop anisotropy over 64 Fibonacci directions, `A_ℓ` OLS de-aliasing, off-origin spatial self-averaging, and the 3D fermion area law from the negative-sea projector | `paper5_stage0a_smoke.log`, `..._n64.log`, `..._offorigin.log`, `..._ergodicity.log` | 118 s / 434 s / 423 s / ~21 min |
-| `e8_stage0b_induced_gravity_smoke` | gravity (`a_2`) | covariant DEC Wilson–Dirac under a 3D metric, induced Einstein–Hilbert stiffness on TT waves, the `I_h` Schur protection theorem, and the fixed-lattice diffeomorphism audit | `paper5_stage0b_smoke.log`, `paper5_stage0b_v1_2_diag.log` | 99 s / 30 s |
+| engine | sector | what it does | logs |
+| --- | --- | --- | --- |
+| `e8_stage0a_spectral_action_smoke` | gauge (`a_4`) | exact `U(1)` covariance and photon masslessness, the Collins one-loop anisotropy test over 64 Fibonacci directions with OLS de-aliasing, the exact `Z_E / Z_B` electric–magnetic split from the static 3D↔4D trace identity, off-origin high-`k_0` and self-averaging audits, and the geometry audit of the single-cell moment identity | `paper5_v2_geom_audit.log`, `paper5_v2_electric_audit.log`, `paper5_v2_offorigin_audit.log` (high-`k_0` part), `paper5_v2_1_rint52_and_m0.log` (gauge part), `paper5_v2_stage0a_n64.log`, `paper5_stage0a_ergodicity.log` |
+| `e8_stage0b_induced_gravity_smoke` | gravity (`a_2`) | covariant DEC Wilson–Dirac under a 3D metric with the verified spin connection, induced TT stiffness, the `I_h` Schur counterterm classification, the fixed-lattice diffeomorphism audit, and the `R_win` shear/envelope separation | `paper5_v2_stage0b_smoke.log`, `paper5_v2_gravity_diag.log`, `paper5_v2_stage0b_lam_scan.log`, `paper5_v2_offorigin_audit.log` (gravity part), `paper5_v2_1_rint52_and_m0.log` (gravity part) |
 
 ## Headline numbers
 
-| quantity | value | source |
+| quantity | value | meaning |
 | --- | --- | --- |
-| pure-gauge one-loop masslessness | `\|Δ^{(2)}S\| = 1.21×10^{-13}` (rel `8.05×10^{-15}`) | `paper5_stage0a_smoke.log` (G5) |
-| window-subtracted Yang–Mills stiffness | `Z_YM^wave = +0.0413 − 0.0062 k_0^2` (E8), `−0.0062 k_0^2` (Z3) | same |
-| one-loop `ℓ=4` birefringence, 64-dir OLS | **`2.27×10^8×`** suppression `Z^3/E_8` at `Λ = 1.20` | `paper5_stage0a_smoke_n64.log` |
-| directional CV suppression | `101× → 3,037× → 47,911× → 1,286×` at `Λ = 0.8/1.2/1.5/2.0` | `..._n64.log`, `..._offorigin.log` |
-| exact `I_h` orbit invariance | `8.80×10^{-14}` (Z3: `5.59×10^{-3}`) | `paper5_stage0a_smoke.log` (G9) |
-| off-origin spatial self-average | E8 single-centre `0.1354% <` Z3 `0.1421%`; `m = 1→8` collapse `0.1439% → 0.0129%` (`11.2×`, `∝ m^{-1.16}`) vs Z3 frozen `0.1399% → 0.1418%` | `paper5_stage0a_ergodicity.log` |
-| induced Einstein stiffness | `+1.929 / +1.884 / +1.832 ×10^{-2}` (`W_2`, CV `0.47–0.73%`); `+1.861×10^{-2}` (`W_4`) vs continuum `+1.796×10^{-2}` (`+4.9% / +3.6%`) | `paper5_stage0b_smoke.log`, `paper5_stage0b_v1_2_diag.log` |
-| gravity-to-gauge ratio | `Z_grav/(Λ^2 Z_YM) = 0.3323` | `paper5_stage0b_smoke.log` |
-| Z3 shear-pole penalty | CV ratio `50.8×`, `I_h`-orbit breaking `24.2%` | same |
-| fixed-lattice diffeomorphism audit | `η_diff = 20–476` (`W_4`) / `56–807` (`W_2`); piecewise slopes `3.96 → 2.59` bracket `Λ^3` | `paper5_stage0b_v1_2_diag.log` |
-| 3D Wilson–Dirac area coefficient | `α_{1/2}^{eff} = 0.057608`, `α_{1/2}^{eff}(E8)/α_{1/2}(Z^3) = 0.9421` | `paper5_stage0a_smoke.log` |
-| UV-doubler-dressed weight | `η_{1/2}^{WD} = 2.1384` (Z3 control `2.1630`, `1.1%` agreement) | same |
-| updated spacing calibration | `κ_SM^{WD} = 4.874 ℓ_P`; `κ_SM^{WD+C} = 4.726 ℓ_P` | same |
+| Precision gates | **22 grouped checks** (13 `stage0a` + 9 `stage0b`) | every gate printed with measured value and threshold |
+| Spin-connection gate | `G2b-5`: `grad_i gamma^j = 0` to `7.32e-16` (TT) / `2.02e-12` (non-Abelian) | first-principles lock on the covariant connection |
+| Path-ordered transport | `G2b-2ii`: `S''(+omega) = +7.95e-9`, ratio `3.56e-8` | `1.7e5` improvement over the retracted engine |
+| Leading harmonic ratio | `A_6(D_6) / A_4(Z^3) = 3.37e-4` (`2,970x` + `(k a)^2`) | `I_h` forbids `l = 2, 4`; the first invariant is `l = 6` |
+| Electric anisotropy | `Z_E` directional CV `460x–2,492x` cleaner on `D_6` at `Lambda = 1.20` | spatial `I_h` protection in the electric sector |
+| Speed ratio | `c_EM^2 = Z_B / Z_E ≈ 1.52–1.82` (both lattices agree to `0.02%–0.09%`) | spatial-only Wilson regulator breaks 4D `SO(4)`; not a physical prediction |
+| Spin-2 counterterms | `Sym^2: 3 -> 2` (`A_{1g} ⊕ E_g ⊕ T_{2g}` -> `A_g ⊕ H_g`) | Fierz–Pauli trace and the four `O(k^2)` kinetic contractions are not protected |
+| TT anisotropy | `Z^3/E8` directional CV ratio `17.9x`; `I_h`-orbit invariance `6.14e-7` | `H_g(5)` irreducible under `I_h` |
+| Off-origin `V_4` average | directional CV `1.235%` vs `Z^3` frozen `23.87%` (`19.3x`) | single-centre CV is `8.1%–10.0%`: statistical, not exact |
+| Density alignment | `R_int = 4.5 -> 5.2` shifts all `D_6` sectors by `< 1%` (`+0.24%, -0.26%, +0.50%, +0.93%`) | bounds Dirichlet boundary effects to `<= 3.65` percentage points |
+| Regulator attribution | bulk-Wilson artifact `>= 92%` of the deficit; `R_int -> ∞` saturates near `0.565x`; `36%` deficit survives `m_0 -> 0` | stiffness magnitudes have **no physical predictive status** |
+| Ergodicity collapse | `0.1439% -> 0.0129%` (`11.2x`, `proportional to m^-1.16`) vs `Z^3` frozen `0.1418%` | overlapping-window spatial averaging on an aperiodic mesh |
 
-All 17 precision gates (G1–G9 in stage 0a, G1b–G4b in stage 0b) are printed with their measured
-values and thresholds in the shipped logs.
+## The five explicit scope boundaries
 
-## The honest part
+1. **Vector-like 3D Wilson–Dirac only.** Chiral `SU(2)_L`, overlap/Ginsparg–Wilson fermions and
+   fermionic self-energy anisotropy are outside scope; the implicit length scale of the Wilson
+   Laplacian is non-unique across variable cell sizes.
+2. **Fixed-vertex spatial mesh only.** Continuous diffeomorphism invariance is broken at the UV
+   cutoff; the measured `eta_diff ~ 6–6,755` is reported as a quantitative No-Go, not fixed by
+   the gap structure.
+3. **Finite Dirichlet cavities.** `R_int = 4.5–5.2` with `V_int = 303–645`, IR gap
+   `Delta_IR ≈ 0.80` and UV band top `lambda_max = 5.11`; boundary effects are bounded by the
+   density-aligned comparison, but no thermodynamic limit is taken.
+4. **Static, kinematic 3+1D identity.** The `3+1D` lift is an exact kinematic trace identity, not a
+   claim of 4D Lorentz symmetry; `c_EM^2 != 1` is an artifact of the spatial-only Wilson
+   normalization.
+5. **No physical prediction for the stiffness magnitudes.** The durable results are the exact
+   same-volume, same-operator symmetry classification and the failure-boundary map contrasting
+   `I_h` with `O_h`.
 
-The paper is explicit about four boundaries, and so is this repository:
+## Reproducing
 
-- **One-loop background-field effective action.** Both the `U(1)` link and the metric are
-  classical probe fields. The engines compute the exact fermionic spectral action
-  `Tr exp(−H_W[g,U]^2/Λ^2)`, not a non-perturbative dynamical quantum-gravity path integral.
-- **Fixed-vertex diffeomorphism breaking is a result, not a nuisance.** A fixed mesh necessarily
-  generates a relevant `Λ^3` elastic shear modulus, and the measured `η_diff ≫ 1` is reported as
-  a quantitative No-Go. What the paper claims is a *structural* theorem: under `I_h` the
-  five-dimensional spin-2 space `H_g(5)` is irreducible, so a single isotropic counterterm is the
-  only `I_h`-invariant one; under `O_h` it splits into `E_g ⊕ T_2g` and two unequal shear moduli
-  remain.
-- **The naive `Λ^{5.2}` global slope is a gapped heat-kernel artefact.** The finite Dirichlet
-  cavity has an infrared gap `Δ_IR ≈ 0.80–0.89` and a UV band top at `λ = 5.106`; piecewise
-  slopes cross the gap (`6.08 → 5.15`) and then bracket `3` (`3.96` on `[1.2,1.5]`, `2.59` on
-  `[1.5,2.0]`). The `Λ^{5.2}` label is never used as a physical exponent.
-- **Wilson doublers are part of the measurement.** At `r_W = 1.0` the 3D spectrum carries seven
-  heavy doublers; they explain both the rise of `Z_grav(Λ)` for `Λ ≥ 1.5` and the UV-dressed
-  weight `η_{1/2} = 2.138 > 1`. A doubler-free overlap/Ginsparg–Wilson measurement and chiral
-  gauge coupling are stated as future work, not claimed here.
+```sh
+rustc -O src/e8_stage0a_spectral_action_smoke.rs -o e8_stage0a_smoke
+rustc -O src/e8_stage0b_induced_gravity_smoke.rs -o e8_stage0b_smoke
 
-The area-law coefficient is **not universal**: it depends on `r_W`, on the boundary cut, and on
-the lattice. The robust quantity quoted across papers is the cross-lattice geometric ratio
-(`0.9421` here, against `0.9529` for scalars and `0.9335` for Maxwell modes in Paper 3B).
+./e8_stage0a_smoke --geom-audit          # 0.1 s  -> logs/paper5_v2_geom_audit.log
+./e8_stage0a_smoke --electric-audit      # ~17 min -> logs/paper5_v2_electric_audit.log
+./e8_stage0a_smoke --off-origin-highk    # ~10 min -> logs/paper5_v2_offorigin_audit.log
+./e8_stage0a_smoke --r2                  # ~9 min  -> logs/paper5_v2_1_rint52_and_m0.log
+P5_NMAIN=64 P5_NSIDE=24 ./e8_stage0a_smoke   # ~18 min -> logs/paper5_v2_stage0a_n64.log
 
-## Repository structure
-
-```text
-e8-quasicrystal-spectral-action/
-├── src/
-│   ├── e8_stage0a_spectral_action_smoke.rs    # gauge sector, Collins test, fermion area law
-│   └── e8_stage0b_induced_gravity_smoke.rs    # metric sector, induced gravity, diffeo audit
-├── logs/                                      # the six archived execution logs cited by the paper
-├── paper/
-│   ├── paper_5.tex, paper_5.pdf               # the 17-page manuscript
-│   └── figs/                                  # four pure-pgfplots figures (.tex + .pdf)
-├── tools/
-│   ├── verify_paper5_numbers.py               # 134 quantities: paper <-> logs
-│   └── scan_cjk.py                            # engines must emit English only
-├── docs/
-│   ├── GITHUB_ABOUT.txt
-│   └── RELEASE_DESCRIPTION_v1.0.0.md
-├── .github/workflows/ci.yml                   # build, English check, number traceability
-├── CITATION.cff
-├── LICENSE, LICENSE-CC-BY-4.0.txt, LICENSING.md
-├── README.md, REPRODUCE.md, RELEASE_NOTES.md
-└── .zenodo.json
+./e8_stage0b_smoke                       # ~2.5 min -> logs/paper5_v2_stage0b_smoke.log
+./e8_stage0b_smoke --v2-diag             # ~46 s  -> logs/paper5_v2_gravity_diag.log
+./e8_stage0b_smoke --v11                 # ~95 s  -> logs/paper5_v2_stage0b_lam_scan.log
+./e8_stage0b_smoke --off-origin-grav     # ~4 min -> logs/paper5_v2_offorigin_audit.log
+./e8_stage0b_smoke --r2                  # ~7 min -> logs/paper5_v2_1_rint52_and_m0.log
 ```
 
-## Quick start
+`python3 tools/verify_paper5_numbers.py` checks **114 quantities** against the nine shipped
+`v2.0.0` logs, and refuses to read the two retracted `v1.0.x` gravity logs.
+`python3 tools/scan_cjk.py` guards the two Rust sources against untranslated CJK output.
 
-```bash
-rustc -O src/e8_stage0a_spectral_action_smoke.rs -o /tmp/s0a
-rustc -O src/e8_stage0b_induced_gravity_smoke.rs  -o /tmp/s0b
+## CI
 
-/tmp/s0a                  # ~2 min, 16-direction default schedule
-/tmp/s0b                  # ~1.7 min, Checkpoints 1 + 2
-```
+GitHub Actions runs on every push: both engines must compile at 0 error / 0 warning, the four
+figure sources and their PDFs must be present, `scan_cjk` must report zero untranslated lines, and
+the traceability gate must pass.
 
-The full 64-direction schedule and the two extended stage-0a modes are documented in
-[`REPRODUCE.md`](REPRODUCE.md), together with the exact command that produced each shipped log.
+## Citing
 
-## Number provenance
-
-Every headline number in the manuscript is traced to one of the six shipped logs by
-
-```bash
-python3 tools/verify_paper5_numbers.py
-```
-
-which checks **134** quantities three ways: the log still contains the value, the manuscript
-still contains the formatted literal, and the manuscript's number agrees with the log within
-tolerance. It fails on any drift and is the same gate CI runs on every push. The logs are the
-source of truth; if a number is not in a log, it is derived from logged values inside the script
-(and the derivation is visible in the source).
-
-## Citation
-
-Machine-readable metadata is in [`CITATION.cff`](CITATION.cff). Zenodo Concept DOI (all
-versions; always resolves to the latest):
-[`10.5281/zenodo.24775982`](https://doi.org/10.5281/zenodo.24775982).
+See [`CITATION.cff`](CITATION.cff). The archived release is `v2.0.0` under the Zenodo Concept DOI
+`10.5281/zenodo.24775982`. If you use the v1.0.x gravity numbers, do not: they are retracted
+([manifest](logs/RETRACTED_v1_gravity.md)).
 
 ## License
 
-Code (`src/`, `tools/`) is MIT. The manuscript, figures and logs are CC BY 4.0. See
-[`LICENSING.md`](LICENSING.md), [`LICENSE`](LICENSE) and
-[`LICENSE-CC-BY-4.0.txt`](LICENSE-CC-BY-4.0.txt).
+Code is MIT; the manuscript, figures and logs are CC BY 4.0. See [`LICENSING.md`](LICENSING.md).

@@ -217,6 +217,32 @@ check_derived("m0 005 cEM rise", (1.739921 / 1.724173 - 1.0) * 100.0, 0.91, r"+0
 check_derived("m0 020 cEM rise", (1.773260 / 1.724173 - 1.0) * 100.0, 2.85, r"+2.85\%", tol=5e-2)
 
 # =============================================================================
+# A2 boundary/bulk decomposition and the v1 gravity retraction manifest
+# =============================================================================
+r45 = 9.496865e-3 / 1.79587e-2
+r52 = 9.585340e-3 / 1.79587e-2
+fbc = (r52 - r45) / (1.0 / 4.5 - 1.0 / 5.2)
+check_derived("A2 ratio 4.5", r45, 0.5288, r"0.5288", tol=1e-3)
+check_derived("A2 ratio 5.2", r52, 0.5337, r"0.5337", tol=1e-3)
+check_derived("A2 fbc", fbc, 0.164, r"0.164", tol=5e-3)
+check_derived("A2 boundary pp", fbc / 4.5 * 100.0, 3.65, r"3.65", tol=5e-3)
+check_derived("A2 saturation", r45 + fbc / 4.5, 0.565, r"0.565", tol=5e-3)
+check_derived("A2 deficit", (1.0 - r45) * 100.0, 47.1, r"47.1\%", tol=5e-3)
+check_derived("A2 bulk fraction", (47.1 - 3.65) / 47.1 * 100.0, 92.0, r"92\%", tol=1e-2)
+
+# The v1.0.x gravity logs are retracted and must never be a citation source.
+for banned in ("paper5_stage0b_smoke.log", "paper5_stage0b_v1_2_diag.log"):
+    _checked += 1
+    if banned in LOGS.values():
+        _failures.append(("retracted log used", banned, banned, None))
+if "retracted" not in TEX.lower():
+    _failures.append(("manuscript literal", "retraction note", "retracted", None))
+for old in [r"1.884\times 10^{-2}", r"1.861\times 10^{-2}", r"50.8\times", "0.3323"]:
+    _checked += 1
+    if old not in TEX:
+        _failures.append(("manuscript literal", "retracted inventory", old, None))
+
+# =============================================================================
 # Report
 # =============================================================================
 print(f"checked {_checked} quantities against {len(LOGS)} archived logs")

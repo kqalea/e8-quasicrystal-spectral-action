@@ -1,21 +1,26 @@
 cff-version: 1.2.0
 message: "If you use this software or the accompanying manuscript, please cite both."
-title: "e8-quasicrystal-spectral-action: one-loop spectral action, radiative isotropy protection and induced Einstein gravity on a 3D cut-and-project icosahedral quasicrystal"
+title: "Symmetry Constraints and Non-Periodic Limits of One-Loop Gauge and Spin-2 Counterterms on a Cut-and-Project Icosahedral Lattice"
 abstract: >-
   Two zero-dependency Rust engines computing the exact one-loop spectral action of a
   metric- and gauge-covariant Voronoi-DEC Wilson-Dirac operator on the canonical
   D6 subset of E8 -> H3 icosahedral quasicrystal and on an equal-density Z^3 control:
-  the Collins-2004 one-loop anomaly test, off-origin spatial self-averaging, induced
-  Einstein-Hilbert gravity with I_h Schur protection, the fixed-lattice diffeomorphism
-  No-Go, and the 3D fermionic entanglement area law.
+  the exact U(1) link covariance, the Collins one-loop anisotropy test with OLS
+  de-aliasing, the electric-magnetic stiffness split from the static 3+1D trace identity,
+  the spin-2 counterterm classification (Sym^2: 3 -> 2 under I_h), the fixed-lattice
+  diffeomorphism audit, and the density-aligned finite-cavity comparison. Version 2.0.0
+  fixes a three-line spin-connection transposed-index and sign defect that inverted the
+  curved connection (omega -> -omega) in v1.0.x; the correction is verified by the
+  first-principles gate grad_i gamma^j = 0 to 7.32e-16 and the v1.0.x curved-metric
+  gravity numbers are formally retracted (see logs/RETRACTED_v1_gravity.md).
 authors:
   - family-names: "Chen"
     given-names: "Yen-Fu"
     email: "dev@jecision.com"
     affiliation: "Jecision Co., Ltd."
     orcid: "https://orcid.org/0009-0007-5349-6846"
-version: 1.0.1
-date-released: "2026-12-03"
+version: 2.0.0
+date-released: "2026-12-04"
 license: MIT
 doi: "10.5281/zenodo.24775982"
 repository-code: "https://github.com/kqalea/e8-quasicrystal-spectral-action"
@@ -27,5 +32,6 @@ keywords:
   - discrete exterior calculus
   - induced gravity
   - lattice field theory
-  - entanglement entropy
+  - spin-2 counterterms
+  - Wilson fermions
   - hep-th

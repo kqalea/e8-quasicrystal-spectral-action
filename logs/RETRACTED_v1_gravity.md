@@ -44,3 +44,12 @@ instead:
 The manuscript's Appendix A carries the same inventory; the traceability
 script (`tools/verify_paper5_numbers.py`) refuses to read the two retracted
 logs.
+
+## Zenodo record status (closure)
+
+- `v1.0.1` record `10.5281/zenodo.24776157` carries the public correction banner
+  (`[CORRECTION / SUPERSEDED BY v2.0.0]`) at the top of its description, listing the
+  retracted values above (verified 2026-12-04).
+- `v2.0.0` archive: `10.5281/zenodo.24791216` (record 24791216).
+- `v2.0.1` archive (current): `10.5281/zenodo.24791749` (record 24791749), under the
+  Concept DOI `10.5281/zenodo.24775982`.

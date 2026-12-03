@@ -1,0 +1,14 @@
+=========================================================================
+Paper 5 v2.0 electric-sector audit (--electric-audit)
+  4D static operator D4 = Gamma4 (omega + eps Phi) + H_0, {Gamma4,H_0} = 0
+  exact omega integral -> Z_E^wave and the one-loop speed ratio c_EM^2 = Z_B/Z_E
+=========================================================================
+
+[G10d] max |{Gamma4,H0}| = 0.000e0
+[G10d] max |V^dag D4^2 V - M| = 1.847e-13 (matrix element)
+[G10b] small cavity V = 61, eps = 1.0e-3: S_E''_FD = +2.64787925e-3, analytic = +5.36843940e-2, rel = 9.507e-1 (threshold 1e-5)
+[G10b] small cavity V = 61, eps = 5.0e-4: S_E''_FD = +2.64778421e-3, analytic = +5.36843940e-2, rel = 9.507e-1 (threshold 1e-5)
+[G10b] FAILED: rel = 9.507e-1 (threshold 1e-5)
+[G10b] the closed-form electric kernel does not reproduce the direct 4D finite
+[G10b] difference on the small cavity; the Z_E/Z_B scan is aborted rather than
+[G10b] reported, because the analytic coefficient is not yet verified.

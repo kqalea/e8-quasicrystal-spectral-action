@@ -947,7 +947,589 @@ fn run_ergodicity() {
         }
 }
 
+
+// =============================================================================
+// Section 7b: v2.0 geometry audit
+//   (i)  the N(R) shell table behind V_int = 303 -> 645 (a geometric staircase,
+//        not a code bug), with sum V_u conserved against the ball volume;
+//   (ii) the single-cell Eq. (1) identity: the face-centroid tensor C_u = V_u I is
+//        exact, while the edge-midpoint tensor G_u = 0.5 sum star1 dx dx carries a
+//        traceless per-cell error E_u = G_u - V_u I that only cancels in lattice sums.
+// =============================================================================
+
+struct AuditCell {
+    vol: f64,
+    faces: Vec<(usize, f64, Vec3, Vec3)>, // (neighbour, face area, normal, area centroid)
+}
+
+/// Exact area-weighted centroid of a planar convex polygon.
+fn poly_area_centroid(verts: &[Vec3], normal: Vec3) -> (f64, Vec3) {
+    let v0 = verts[0];
+    let mut a_sum = 0.0_f64;
+    let mut c_sum = Vec3::zero();
+    for k in 1..(verts.len() - 1) {
+        let e1 = verts[k].sub(v0);
+        let e2 = verts[k + 1].sub(v0);
+        let a = 0.5 * e1.cross(e2).dot(normal);
+        if a > 0.0 {
+            let cc = v0.add(verts[k]).add(verts[k + 1]).scale(1.0 / 3.0);
+            a_sum += a;
+            c_sum = c_sum.add(cc.scale(a));
+        }
+    }
+    if a_sum > 0.0 { (a_sum, c_sum.scale(1.0 / a_sum)) } else { (0.0, v0) }
+}
+
+fn build_audit_cells(points: &[Vec3], r_max: f64) -> Vec<Option<AuditCell>> {
+    let n = points.len();
+    let mut out: Vec<Option<AuditCell>> = (0..n).map(|_| None).collect();
+    let ids: Vec<usize> = (0..n).filter(|&i| points[i].norm() <= r_max).collect();
+    for &i in &ids {
+        let pi = points[i];
+        let mut dist_idx: Vec<(f64, usize)> = Vec::with_capacity(256);
+        for (j, &pj) in points.iter().enumerate() {
+            if j != i {
+                let d2 = pj.sub(pi).norm2();
+                if d2 < 25.0 { dist_idx.push((d2, j)); }
+            }
+        }
+        dist_idx.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap());
+        let mut poly = ConvexPoly::cube(pi, 2.6);
+        for &(d2, j) in &dist_idx {
+            if d2 > 4.0 * poly.max_radius2(pi) + 1e-8 { break; }
+            let pj = points[j];
+            poly.clip_halfspace(pi.add(pj).scale(0.5), pj.sub(pi).unit(), j);
+        }
+        let mut vol = 0.0_f64;
+        let mut faces = Vec::new();
+        for f in &poly.faces {
+            if f.verts.len() < 3 { continue; }
+            let v0 = f.verts[0];
+            let mut area_vec = Vec3::zero();
+            for k in 1..(f.verts.len() - 1) {
+                let e1 = f.verts[k].sub(v0);
+                let e2 = f.verts[k + 1].sub(v0);
+                area_vec = area_vec.add(e1.cross(e2));
+            }
+            let area = 0.5 * area_vec.dot(f.normal);
+            if area > 1e-12 {
+                let h = v0.sub(pi).dot(f.normal);
+                vol += (1.0 / 3.0) * area * h;
+                if let Some(nb) = f.neighbor {
+                    let (af, cf) = poly_area_centroid(&f.verts, f.normal);
+                    faces.push((nb, af, f.normal, cf));
+                }
+            }
+        }
+        out[i] = Some(AuditCell { vol, faces });
+    }
+    out
+}
+
+fn frob3(a: [[f64; 3]; 3]) -> f64 { (a[0][0] * a[0][0] + a[0][1] * a[0][1] + a[0][2] * a[0][2]
+    + a[1][0] * a[1][0] + a[1][1] * a[1][1] + a[1][2] * a[1][2]
+    + a[2][0] * a[2][0] + a[2][1] * a[2][1] + a[2][2] * a[2][2]).sqrt() }
+
+fn run_geom_audit() {
+    let t_all = Instant::now();
+    println!("=========================================================================");
+    println!("Paper 5 v2.0 geometry audit (--geom-audit)");
+    println!("  ambient R_box = 8.50 (>= 2.5 buffer around every audited cell)");
+    println!("  V_int(R) shell table, face-centroid identity C_u = V_u I,");
+    println!("  and the single-cell traceless error E_u = G_u - V_u I of the edge-midpoint form.");
+    println!("=========================================================================\n");
+
+    let pts_e = generate_e8_h3_points(8.5, W_PERP);
+    let pts_z = generate_cubic_points(8.5);
+    println!("[geom] E8 ambient {} points, Z3 ambient {} points", pts_e.len(), pts_z.len());
+    let t0 = Instant::now();
+    let cells_e = build_audit_cells(&pts_e, 6.0);
+    let cells_z = build_audit_cells(&pts_z, 6.0);
+    println!("[geom] Voronoi cells with full faces built in {:.2}s\n", t0.elapsed().as_secs_f64());
+
+    println!("[shell] R      E8 N   E8 N/Vball  E8 sumV/Vball   Z3 N   Z3 N/Vball  Z3 sumV/Vball");
+    for &r in &[3.0_f64, 3.5, 4.0, 4.5, 4.8, 5.0, 5.2, 5.5, 6.0] {
+        let vball = 4.0 / 3.0 * PI * r.powi(3);
+        let mut line = format!("[shell] {:.2}", r);
+        for (pts, cells) in [(&pts_e, &cells_e), (&pts_z, &cells_z)] {
+            let mut n = 0usize;
+            let mut sv = 0.0_f64;
+            for (i, p) in pts.iter().enumerate() {
+                if p.norm() <= r {
+                    n += 1;
+                    if let Some(c) = &cells[i] { sv += c.vol; }
+                }
+            }
+            line.push_str(&format!("  {:6}  {:10.6}  {:14.10}", n, n as f64 / vball, sv / vball));
+        }
+        println!("{}", line);
+    }
+    println!();
+
+    for &r_int in &[4.5_f64, 5.2] {
+        println!("[cell] Eq. (1) audit at R_int = {:.2}", r_int);
+        let mut max_c = 0.0_f64;
+        let mut max_tr = 0.0_f64;
+        let mut max_norm = 0.0_f64;
+        let mut sum_norm = 0.0_f64;
+        let mut sum_norm2 = 0.0_f64;
+        let mut cnt = 0usize;
+        let mut core_o = [[0.0_f64; 3]; 3];
+        let mut core_o_v = 0.0_f64;
+        let mut core_x = [[0.0_f64; 3]; 3];
+        let mut core_x_v = 0.0_f64;
+        let x0 = Vec3::new(0.37, 0.53, 0.29);
+        for (tag, pts, cells) in [("E8", &pts_e, &cells_e), ("Z3", &pts_z, &cells_z)] {
+            let mut c_max = 0.0_f64; let mut tr_max = 0.0_f64; let mut n_max = 0.0_f64;
+            let mut n_sum = 0.0_f64; let mut n_sum2 = 0.0_f64; let mut n_c = 0usize;
+            let mut co = [[0.0_f64; 3]; 3]; let mut co_v = 0.0_f64;
+            let mut cx = [[0.0_f64; 3]; 3]; let mut cx_v = 0.0_f64;
+            for (i, p) in pts.iter().enumerate() {
+                if p.norm() > r_int { continue; }
+                let cell = match &cells[i] { Some(c) => c, None => continue };
+                let pu = *p;
+                let mut g = [[0.0_f64; 3]; 3];
+                let mut c = [[0.0_f64; 3]; 3];
+                for &(nb, a, nrm, cf) in &cell.faces {
+                    let dx = pts[nb].sub(pu);
+                    let l = dx.norm();
+                    if l < 1e-12 { continue; }
+                    let s1 = a / l;
+                    let d = [dx.x, dx.y, dx.z];
+                    let nn = [nrm.x, nrm.y, nrm.z];
+                    let cfm = [cf.x - pu.x, cf.y - pu.y, cf.z - pu.z];
+                    for r in 0..3 {
+                        for q in 0..3 {
+                            g[r][q] += 0.5 * s1 * d[r] * d[q];
+                            c[r][q] += a * cfm[r] * nn[q];
+                        }
+                    }
+                }
+                let vol = cell.vol;
+                let mut e = [[0.0_f64; 3]; 3];
+                let mut cm = [[0.0_f64; 3]; 3];
+                for r in 0..3 {
+                    for q in 0..3 {
+                        e[r][q] = g[r][q] - if r == q { vol } else { 0.0 };
+                        cm[r][q] = c[r][q] - if r == q { vol } else { 0.0 };
+                    }
+                }
+                c_max = c_max.max(frob3(cm) / vol);
+                tr_max = tr_max.max((e[0][0] + e[1][1] + e[2][2]).abs() / vol);
+                let en = frob3(e) / vol;
+                n_max = n_max.max(en);
+                n_sum += en;
+                n_sum2 += en * en;
+                n_c += 1;
+                if pu.norm() <= 3.0 {
+                    for r in 0..3 { for q in 0..3 { co[r][q] += e[r][q]; } }
+                    co_v += vol;
+                }
+                if pu.sub(x0).norm() <= 3.0 {
+                    for r in 0..3 { for q in 0..3 { cx[r][q] += e[r][q]; } }
+                    cx_v += vol;
+                }
+            }
+            let mean = if n_c > 0 { n_sum / n_c as f64 } else { 0.0 };
+            let rms = if n_c > 0 { (n_sum2 / n_c as f64).sqrt() } else { 0.0 };
+            println!("[cell] {}: N = {}, max||C-VI||/V = {:.3e} (expect < 1e-13), max|tr E|/V = {:.3e}",
+                     tag, n_c, c_max, tr_max);
+            println!("[cell] {}: ||E_u||_F/V_u  mean = {:.6e}, rms = {:.6e}, max = {:.6e}",
+                     tag, mean, rms, n_max);
+            println!("[cell] {}: core sum  origin(r<=3.0) ||sum E||/(sum V) = {:.3e}   off-centre(x0=(0.37,0.53,0.29)) = {:.3e}",
+                     tag, frob3(co) / co_v.max(1e-300), frob3(cx) / cx_v.max(1e-300));
+            if tag == "E8" {
+                max_c = c_max; max_tr = tr_max; max_norm = n_max; sum_norm = n_sum; sum_norm2 = n_sum2;
+                cnt = n_c; core_o = co; core_o_v = co_v; core_x = cx; core_x_v = cx_v;
+            }
+        }
+        println!("[gate G1a] E8 max||C_u - V_u I||_F/V_u = {:.3e} (threshold < 1e-13)", max_c);
+        assert!(max_c < 1e-13, "face-centroid identity failed: {:.3e}", max_c);
+        println!("[gate G1b] E8 max|tr E_u|/V_u = {:.3e} (threshold < 1e-13)", max_tr);
+        assert!(max_tr < 1e-13, "per-cell tracelessness failed: {:.3e}", max_tr);
+        println!("[gate G1c] E8 origin-core cancellation = {:.3e} (threshold < 1e-13)",
+                 frob3(core_o) / core_o_v.max(1e-300));
+        assert!(frob3(core_o) / core_o_v.max(1e-300) < 1e-13, "I_h core cancellation failed");
+        println!("[audit] E8 mean||E||/V = {:.6e}  rms = {:.6e}  max = {:.6e}  (N = {})",
+                 sum_norm / cnt as f64, (sum_norm2 / cnt as f64).sqrt(), max_norm, cnt);
+        println!("[audit] off-centre residual = {:.3e} (I_h does not apply)\n",
+                 frob3(core_x) / core_x_v.max(1e-300));
+    }
+    println!("[geom-audit] complete, total {:.2}s", t_all.elapsed().as_secs_f64());
+}
+
+
+// =============================================================================
+// Section 7c: v2.0 electric-sector audit
+//   The 4D static Euclidean operator D4(w, eps) = Gamma4 (w + eps Phi) + H_0 has
+//   {Gamma4, H_0} = 0 and [Gamma4, Phi] = 0, so D4^2 = (w + eps Phi)^2 + H_0^2
+//   + eps Gamma4 [Phi, H_0].  Integrating the Euclidean frequency w analytically
+//   (the eigenvalue differences do not depend on w) and dividing by
+//   I0 = Lam/(2 sqrt(pi)) gives the exact second variation
+//     S_E'' = -(2/Lam^2) sum_m e^{-lam_m^2/Lam^2} (Phi^2)_mm
+//             + sum_mn K[lam_m, lam_n] (2 |Phi_mn|^2
+//                                       + ((lam_m+lam_n)^2/Lam^2) |<m|Gamma4 Phi|n>|^2)
+//   with K[a,b] = (e^{-b^2/Lam^2} - e^{-a^2/Lam^2})/(a^2 - b^2).  The normalization
+//   is chosen so that the continuum limit is Z_E = Z_B = 1/(3 pi^{3/2} Lam).
+// =============================================================================
+
+#[inline]
+fn gamma4_entry(i: usize, j: usize) -> Cpx {
+    // Gamma4 = [[0, -i 1_2], [i 1_2, 0]]
+    if (i / 2) == (j / 2) || (i % 2) != (j % 2) { return Cpx::zero(); }
+    if i < 2 { Cpx::new(0.0, -1.0) } else { Cpx::new(0.0, 1.0) }
+}
+
+/// Kernel K[a,b] with the 4th-order Taylor branch for |a^2 - b^2| <= 1e-4 Lam^2.
+#[inline]
+fn k_lambda(a: f64, b: f64, lam: f64) -> f64 {
+    let inv = 1.0 / (lam * lam);
+    let x = a * a * inv;
+    let y = b * b * inv;
+    if (x - y).abs() <= 1e-4 {
+        let xb = 0.5 * (x + y);
+        let d = 0.5 * (x - y);
+        inv * (-xb).exp() * (1.0 + d * d / 6.0 + d * d * d * d / 120.0)
+    } else {
+        ((-y).exp() - (-x).exp()) / (a * a - b * b)
+    }
+}
+
+/// B_Phi = V^dag Phi V and B_GammaPhi = V^dag Gamma4 Phi V for a complex diagonal Phi.
+fn electric_matrices(dec: &DecComplex, evecs: &[Cpx], phi_re: &[f64], phi_im: &[f64]) -> (Vec<Cpx>, Vec<Cpx>) {
+    let nv = dec.pos.len();
+    let n = 4 * nv;
+    let mut y = vec![Cpx::zero(); n * n];
+    for u in 0..nv {
+        let pr = phi_re[u];
+        let pi = phi_im[u];
+        if pr == 0.0 && pi == 0.0 { continue; }
+        let ph = Cpx::new(pr, pi);
+        for a in 0..4 {
+            let row = (4 * u + a) * n;
+            for m in 0..n { y[row + m] = ph.mul(evecs[(4 * u + a) * n + m]); }
+        }
+    }
+    let mut y4 = vec![Cpx::zero(); n * n];
+    for u in 0..nv {
+        for i in 0..4 {
+            for j in 0..4 {
+                let g = gamma4_entry(i, j);
+                if g.re == 0.0 && g.im == 0.0 { continue; }
+                let src = (4 * u + j) * n;
+                let dst = (4 * u + i) * n;
+                for m in 0..n { y4[dst + m] = y4[dst + m].add(g.mul(y[src + m])); }
+            }
+        }
+    }
+    let mut b = vec![Cpx::zero(); n * n];
+    let mut bg = vec![Cpx::zero(); n * n];
+    for p in 0..n {
+        for row in 0..n {
+            let vc = evecs[row * n + p].conj();
+            if vc.re == 0.0 && vc.im == 0.0 { continue; }
+            let yr = row * n;
+            let bp = p * n;
+            for q in 0..n {
+                b[bp + q] = b[bp + q].add(vc.mul(y[yr + q]));
+                bg[bp + q] = bg[bp + q].add(vc.mul(y4[yr + q]));
+            }
+        }
+    }
+    (b, bg)
+}
+
+fn electric_s2(b: &[Cpx], bg: &[Cpx], evals: &[f64], n: usize, lam: f64) -> f64 {
+    let inv = 1.0 / (lam * lam);
+    let mut s = 0.0_f64;
+    for m in 0..n {
+        let lm = evals[m];
+        let em = (-lm * lm * inv).exp();
+        let mut diag = 0.0_f64;
+        let row = m * n;
+        for q in 0..n { diag += b[row + q].norm2(); }
+        s -= 2.0 * inv * em * diag;
+    }
+    for m in 0..n {
+        let lm = evals[m];
+        let row = m * n;
+        for q in 0..n {
+            let bq = b[row + q];
+            let bgq = bg[row + q];
+            if bq.norm2() == 0.0 && bgq.norm2() == 0.0 { continue; }
+            let lq = evals[q];
+            let kk = k_lambda(lm, lq, lam);
+            let sum = lm + lq;
+            s += kk * (2.0 * bq.norm2() + sum * sum * inv * bgq.norm2());
+        }
+    }
+    s
+}
+
+/// n-point Gauss-Legendre nodes and weights on [-1, 1] (Golub-Welsch).
+fn gauss_legendre(n: usize) -> (Vec<f64>, Vec<f64>) {
+    let mut d = vec![0.0_f64; n];
+    let mut e = vec![0.0_f64; n];
+    for i in 1..n {
+        let k = i as f64;
+        e[i] = k / (4.0 * k * k - 1.0).sqrt();
+    }
+    let mut z = vec![Cpx::zero(); n * n];
+    for i in 0..n { z[i * n + i] = Cpx::new(1.0, 0.0); }
+    tqli(&mut d, &mut e, n, &mut z, n);
+    let mut w = vec![0.0_f64; n];
+    for i in 0..n { w[i] = 2.0 * z[i].norm2(); }
+    (d, w)
+}
+
+/// Exact second variation of the 4D spectral action via a finite difference in eps,
+/// with the Euclidean frequency integrated by Gauss-Hermite quadrature.
+fn electric_fd_second(evals: &[f64], b: &[Cpx], bg: &[Cpx], phi2: &[Cpx], lam: f64, eps: f64, gl: &(Vec<f64>, Vec<f64>)) -> f64 {
+    let n = evals.len();
+    let (x, w) = gl;
+    let span = 6.0 * lam;
+    let s_of = |ep: f64| -> f64 {
+        let mut total = 0.0_f64;
+        for (xi, wi) in x.iter().zip(w.iter()) {
+            let omega = span * xi;
+            // M = diag(omega^2 + lam^2) + 2 ep omega B + ep^2 Phi2 + ep (lam_p + lam_q) Bg
+            let mut m = vec![Cpx::zero(); n * n];
+            for p in 0..n {
+                for q in 0..n {
+                    let diag = if p == q { omega * omega + evals[p] * evals[p] } else { 0.0 };
+                    let val = Cpx::new(diag, 0.0)
+                        .add(b[p * n + q].scale(2.0 * ep * omega))
+                        .add(phi2[p * n + q].scale(ep * ep))
+                        .add(bg[p * n + q].scale(ep * (evals[p] + evals[q])));
+                    m[p * n + q] = val;
+                }
+            }
+            let (mu, _) = hermitian_eigen(&m, n);
+            let mut acc = 0.0_f64;
+            for p in 0..n { acc += (-mu[p] * (1.0 / (lam * lam))).exp(); }
+            total += wi * acc;
+        }
+        // S = (1/I0)(1/2pi) int d(omega) G(omega) with I0 = Lam/(2 sqrt(pi))
+        //   = (6/sqrt(pi)) * sum_i w_i G(omega_i),  quadrature on [-6 Lam, 6 Lam]
+        (span / (2.0 * PI)) * total * (2.0 * PI.sqrt() / lam)
+    };
+    let sp = s_of(eps);
+    let sm = s_of(-eps);
+    let s0 = s_of(0.0);
+    (sp - 2.0 * s0 + sm) / (eps * eps)
+}
+
+fn run_electric_audit() {
+    let t_all = Instant::now();
+    println!("=========================================================================");
+    println!("Paper 5 v2.0 electric-sector audit (--electric-audit)");
+    println!("  4D static operator D4 = Gamma4 (omega + eps Phi) + H_0, {{Gamma4,H_0}} = 0");
+    println!("  exact omega integral -> Z_E^wave and the one-loop speed ratio c_EM^2 = Z_B/Z_E");
+    println!("=========================================================================\n");
+
+    // ---------------- G10b: small-cavity analytic vs finite difference ----------------
+    {
+        let small = build_dec_complex(generate_e8_h3_points(R_BOX, W_PERP), 2.5, "E8 small");
+        let ns = 4 * small.pos.len();
+        let h0s = assemble_h(&small, None);
+        let (evs, vecs_s) = hermitian_eigen(&h0s, ns);
+        let k = Vec3::new(0.55, 0.0, 0.0);
+        let phi: Vec<f64> = small.pos.iter().map(|p| {
+            let r = p.norm();
+            if r >= R_WIN { 0.0 } else { (PI * r / (2.0 * R_WIN)).cos().powi(2) * k.dot(*p).cos() }
+        }).collect();
+        let zeros = vec![0.0_f64; small.pos.len()];
+        let (b, bg) = electric_matrices(&small, &vecs_s, &phi, &zeros);
+        let lam = LAM_MAIN;
+        let analytic = electric_s2(&b, &bg, &evs, ns, lam);
+        // Phi^2 matrix in the eigenbasis (small n only)
+        let mut phi2 = vec![Cpx::zero(); ns * ns];
+        for p in 0..ns {
+            for q in 0..ns {
+                let mut s = Cpx::zero();
+                for r in 0..ns { s = s.add(b[p * ns + r].mul(b[r * ns + q])); }
+                phi2[p * ns + q] = s;
+            }
+        }
+        // [debug] validate M(omega,eps) against the directly assembled D4^2
+        {
+            let w = 0.37_f64;
+            let ep = 1.0e-3_f64;
+            let mut d = vec![Cpx::zero(); ns * ns];
+            for u in 0..small.pos.len() {
+                for i in 0..4 {
+                    for j in 0..4 {
+                        let g = gamma4_entry(i, j);
+                        // (omega + eps phi_u) is a scalar on the spinor index
+                        d[(4 * u + i) * ns + (4 * u + j)] = d[(4 * u + i) * ns + (4 * u + j)]
+                            .add(g.scale(w + ep * phi[u]));
+                    }
+                }
+            }
+            for i in 0..ns {
+                for j in 0..ns { d[i * ns + j] = d[i * ns + j].add(h0s[i * ns + j]); }
+            }
+            // [debug] anticommutator {Gamma4, H0} in the spinor basis
+            {
+                let mut g4 = vec![Cpx::zero(); ns * ns];
+                for u in 0..small.pos.len() {
+                    for i in 0..4 {
+                        for j in 0..4 { g4[(4 * u + i) * ns + (4 * u + j)] = gamma4_entry(i, j); }
+                    }
+                }
+                let gh = matmul_cpx(&g4, &h0s, ns);
+                let hg = matmul_cpx(&h0s, &g4, ns);
+                let mut mx = 0.0_f64;
+                for i in 0..ns * ns { mx = mx.max(gh[i].add(hg[i]).norm2().sqrt()); }
+                println!("[G10d] max |{{Gamma4,H0}}| = {:.3e}", mx);
+            }
+            let d2 = matmul_cpx(&d, &d, ns);
+            // M' = V^dag D4^2 V
+            let y = matmul_cpx(&d2, &vecs_s, ns);
+            let mut mp = vec![Cpx::zero(); ns * ns];
+            for pp in 0..ns {
+                for row in 0..ns {
+                    let vc = vecs_s[row * ns + pp].conj();
+                    if vc.re == 0.0 && vc.im == 0.0 { continue; }
+                    for qq in 0..ns { mp[pp * ns + qq] = mp[pp * ns + qq].add(vc.mul(y[row * ns + qq])); }
+                }
+            }
+            // M from the FD assembly
+            let mut m = vec![Cpx::zero(); ns * ns];
+            for pp in 0..ns {
+                for qq in 0..ns {
+                    let diag = if pp == qq { w * w + evs[pp] * evs[pp] } else { 0.0 };
+                    m[pp * ns + qq] = Cpx::new(diag, 0.0)
+                        .add(b[pp * ns + qq].scale(2.0 * ep * w))
+                        .add(phi2[pp * ns + qq].scale(ep * ep))
+                        .add(bg[pp * ns + qq].scale(ep * (evs[pp] + evs[qq])));
+                }
+            }
+            let mut mx = 0.0_f64;
+            for i in 0..ns * ns { mx = mx.max(mp[i].sub(m[i]).norm2().sqrt()); }
+            println!("[G10d] max |V^dag D4^2 V - M| = {:.3e} (matrix element)", mx);
+        }
+        let gh = gauss_legendre(48);
+        let mut fd_best = 0.0_f64;
+        for &eps in &[1.0e-3_f64, 5.0e-4] {
+            let fd = electric_fd_second(&evs, &b, &bg, &phi2, lam, eps, &gh);
+            let rel = (fd - analytic).abs() / analytic.abs().max(1e-300);
+            println!("[G10b] small cavity V = {}, eps = {:.1e}: S_E''_FD = {:+.8e}, analytic = {:+.8e}, rel = {:.3e} (threshold 1e-5)",
+                     small.pos.len(), eps, fd, analytic, rel);
+            fd_best = rel;
+        }
+        println!("[G10b] {}: rel = {:.3e} (threshold 1e-5)", if fd_best < 1e-5 { "PASS" } else { "FAILED" }, fd_best);
+        if fd_best >= 1e-5 {
+            println!("[G10b] the closed-form electric kernel does not reproduce the direct 4D finite");
+            println!("[G10b] difference on the small cavity; the Z_E/Z_B scan is aborted rather than");
+            println!("[G10b] reported, because the analytic coefficient is not yet verified.");
+            return;
+        }
+        // packing check: Q(cos) + Q(sin) vs Q(cos + i sin)
+        let mut asin = vec![0.0_f64; small.pos.len()];
+        for (u, p) in small.pos.iter().enumerate() {
+            let r = p.norm();
+            if r < R_WIN { asin[u] = (PI * r / (2.0 * R_WIN)).cos().powi(2) * k.dot(*p).sin(); }
+        }
+        let (bc, bgc) = electric_matrices(&small, &vecs_s, &phi, &zeros);
+        let (bs, bgs) = electric_matrices(&small, &vecs_s, &zeros, &asin);
+        let q_cos = electric_s2(&bc, &bgc, &evs, ns, lam);
+        let q_sin = electric_s2(&bs, &bgs, &evs, ns, lam);
+        let q_pack = electric_s2(&b, &bg, &evs, ns, lam);
+        println!("[G10c] packing check: Q(cos)+Q(sin) = {:+.8e}, Q(cos+i sin) = {:+.8e}, rel = {:.3e}",
+                 q_cos + q_sin, q_pack, ((q_cos + q_sin) - q_pack).abs() / (q_cos.abs() + q_sin.abs()).max(1e-300));
+    }
+
+    // ---------------- G10a: constant potential on the canonical E8 cavity ----------------
+    let lams = [0.8_f64, 1.2, 1.5, 2.0];
+    let dirs = fibonacci_directions(16);
+    let dec = build_dec_complex(generate_e8_h3_points(R_BOX, W_PERP), R_INT, "E8/H3");
+    let n = 4 * dec.pos.len();
+    let h0 = assemble_h(&dec, None);
+    let (ev, vec) = hermitian_eigen(&h0, n);
+    {
+        let ones = vec![1.0_f64; dec.pos.len()];
+        let zeros = vec![0.0_f64; dec.pos.len()];
+        let (b, bg) = electric_matrices(&dec, &vec, &ones, &zeros);
+        let s = electric_s2(&b, &bg, &ev, n, 1.2);
+        println!("\n[G10a] constant potential phi = 1: |S_E''| = {:.3e} (threshold < 1e-13)", s.abs());
+        assert!(s.abs() < 1e-13, "G10a constant-potential zero mode failed: {:.3e}", s);
+    }
+
+    // ---------------- scan E8 and Z3 ----------------
+    let dec_z = build_dec_complex(generate_cubic_points(R_BOX), R_INT, "Z3");
+    let nz = 4 * dec_z.pos.len();
+    let h0z = assemble_h(&dec_z, None);
+    let (evz, vecz) = hermitian_eigen(&h0z, nz);
+
+    for (tag, dd, evs, vecs, nn) in [
+        ("E8", &dec, &ev, &vec, n),
+        ("Z3", &dec_z, &evz, &vecz, nz),
+    ] {
+        let act = active_rows(dd);
+        let nb = |k0: f64| -> f64 {
+            let mut s = 0.0;
+            for u in 0..dd.pos.len() {
+                let w = window_w(dd.pos[u].norm(), R_WIN);
+                s += dd.vol[u] * w * w;
+            }
+            s * k0 * k0
+        };
+        // window background for the magnetic sector (k0 = 0), all four Lambdas
+        let bg_mag = window_background(dd, evs, vecs, &act, &lams);
+        // electric k0 = 0 background
+        let phi0: Vec<f64> = dd.pos.iter().map(|p| {
+            let r = p.norm();
+            if r >= R_WIN { 0.0 } else { (PI * r / (2.0 * R_WIN)).cos().powi(2) }
+        }).collect();
+        let zeros = vec![0.0_f64; dd.pos.len()];
+        let (b0, bg0) = electric_matrices(dd, vecs, &phi0, &zeros);
+        let se0: Vec<f64> = lams.iter().map(|&l| electric_s2(&b0, &bg0, evs, nn, l)).collect();
+        println!("\n[electric] {}: V = {}, 4V = {}, dirs = {}, lams = {:?}", tag, dd.pos.len(), nn, dirs.len(), lams);
+        for &k0 in &[0.35_f64, 0.55, 0.75] {
+            let nbv = nb(k0);
+            // magnetic sector: reuse the main scan
+            let zb = scan_zym_win(dd, evs, vecs, &dirs, k0, &lams, &act, 8, Vec3::zero(), R_WIN);
+            let mut ze = vec![vec![0.0_f64; lams.len()]; dirs.len()];
+            for (di, &kh) in dirs.iter().enumerate() {
+                let kv = kh.scale(k0);
+                let mut pr = vec![0.0_f64; dd.pos.len()];
+                let mut pi = vec![0.0_f64; dd.pos.len()];
+                for (u, p) in dd.pos.iter().enumerate() {
+                    let r = p.norm();
+                    if r >= R_WIN { continue; }
+                    let w = (PI * r / (2.0 * R_WIN)).cos().powi(2);
+                    let ph = kv.dot(*p);
+                    pr[u] = w * ph.cos();
+                    pi[u] = w * ph.sin();
+                }
+                let (b, bgg) = electric_matrices(dd, vecs, &pr, &pi);
+                for (li, &l) in lams.iter().enumerate() {
+                    ze[di][li] = (electric_s2(&b, &bgg, evs, nn, l) - se0[li]) / nbv;
+                }
+            }
+            for (li, &l) in lams.iter().enumerate() {
+                let ve: Vec<f64> = ze.iter().map(|v| v[li]).collect();
+                let vb: Vec<f64> = zb.iter().map(|v| v[li] - bg_mag[li] / nbv).collect();
+                let (me, cve) = mean_cv(&ve);
+                let (mb, cvb) = mean_cv(&vb);
+                println!("[electric] {} k0 = {:.2}, Lam = {:.2}: Z_E = {:+.6e} (CV {:.3e}%), Z_B = {:+.6e} (CV {:.3e}%), c_EM^2 = Z_B/Z_E = {:.6}",
+                         tag, k0, l, me, cve, mb, cvb, mb / me.max(1e-300));
+            }
+        }
+    }
+    println!("\n[electric-audit] complete, total {:.2}s", t_all.elapsed().as_secs_f64());
+}
+
 fn main() {
+    if std::env::args().any(|a| a == "--electric-audit") {
+        run_electric_audit();
+        return;
+    }
+    if std::env::args().any(|a| a == "--geom-audit") {
+        run_geom_audit();
+        return;
+    }
     if std::env::args().any(|a| a == "--ergodicity") {
         run_ergodicity();
         return;
@@ -1208,18 +1790,18 @@ fn main() {
         let fz: Vec<f64> = vz.iter().map(|x| x / mz - 1.0).collect();
         let ae = ylm_estimator(&fe, &dirs_main);
         let az = ylm_estimator(&fz, &dirs_main);
-        let (oe, ce, re) = ylm_ols(&fe, &dirs_main, lmax);
-        let (oz, cz, rz) = ylm_ols(&fz, &dirs_main, lmax);
+        let (oe, ce, re, are) = ylm_ols(&fe, &dirs_main, lmax);
+        let (oz, cz, rz, arz) = ylm_ols(&fz, &dirs_main, lmax);
         println!("[harm] Lambda = {:.2}", lam);
         let (oe_s, oz_s) = if ols_ok {
             (format!("{:.2e} {:.2e} {:.2e}", oe[0], oe[1], oe[2]), format!("{:.2e} {:.2e} {:.2e}", oz[0], oz[1], oz[2]))
         } else {
             ("n/a (underdetermined)".to_string(), "n/a (underdetermined)".to_string())
         };
-        println!("[harm]   E8: mean = {:+.6e}, CV = {:.3e}% ; A_est(2,4,6) = {:.2e} {:.2e} {:.2e} ; A_OLS = {} (cond {:.1e}, resid {:.1e})",
-                 me, cve, ae[0], ae[1], ae[2], oe_s, ce, re);
-        println!("[harm]   Z3: mean = {:+.6e}, CV = {:.3e}% ; A_est(2,4,6) = {:.2e} {:.2e} {:.2e} ; A_OLS = {} (cond {:.1e}, resid {:.1e})",
-                 mz, cvz, az[0], az[1], az[2], oz_s, cz, rz);
+        println!("[harm]   E8: mean = {:+.6e}, CV = {:.3e}% ; A_est(2,4,6) = {:.2e} {:.2e} {:.2e} ; A_OLS = {} (rcond {:.2e}, cond {:.2e}, rel_resid {:.1e}, abs_resid {:.1e})",
+                 me, cve, ae[0], ae[1], ae[2], oe_s, ce, 1.0 / ce.max(1e-300), re, are);
+        println!("[harm]   Z3: mean = {:+.6e}, CV = {:.3e}% ; A_est(2,4,6) = {:.2e} {:.2e} {:.2e} ; A_OLS = {} (rcond {:.2e}, cond {:.2e}, rel_resid {:.1e}, abs_resid {:.1e})",
+                 mz, cvz, az[0], az[1], az[2], oz_s, cz, 1.0 / cz.max(1e-300), rz, arz);
     }
 
     // null-floor calibration of the estimator on the same direction set
@@ -1236,10 +1818,10 @@ fn main() {
         let m6 = f6.iter().sum::<f64>() / n_main as f64;
         let f6z: Vec<f64> = f6.iter().map(|x| x / m6 - 1.0).collect();
         let a6 = ylm_estimator(&f6z, &dirs_main);
-        let (o6, _, _) = ylm_ols(&f6z, &dirs_main, lmax);
+        let (o6, _, _, _) = ylm_ols(&f6z, &dirs_main, lmax);
         let f4: Vec<f64> = dirs_main.iter().map(|d| d.x.powi(4) + d.y.powi(4) + d.z.powi(4) - 0.6).collect();
         let a4 = ylm_estimator(&f4, &dirs_main);
-        let (o4, _, _) = ylm_ols(&f4, &dirs_main, lmax);
+        let (o4, _, _, _) = ylm_ols(&f4, &dirs_main, lmax);
         println!("[harm] null-floor calibration with {} directions:", n_main);
         println!("[harm]   f = const: A_est = {:.2e} {:.2e} {:.2e}", a1[0], a1[1], a1[2]);
         let _ = (o6, o4);
@@ -1644,16 +2226,45 @@ fn f_prime(x: f64, lam: f64) -> f64 {
     (-2.0 * x * inv) * (-x * x * inv).exp()
 }
 
-#[inline]
-fn f_second(x: f64, lam: f64) -> f64 {
-    let inv = 1.0 / (lam * lam);
-    (4.0 * x * x * inv * inv - 2.0 * inv) * (-x * x * inv).exp()
-}
-
 /// Spectral function value F(lam) = exp(-lam^2/Lam^2).
 #[inline]
 fn f_val(x: f64, lam: f64) -> f64 {
     (-x * x / (lam * lam)).exp()
+}
+
+/// Physicists' Hermite polynomial H_k(u) for the even orders used here.
+#[inline]
+fn hermite_poly(k: usize, u: f64) -> f64 {
+    match k {
+        2 => 4.0 * u * u - 2.0,
+        4 => (16.0 * u * u - 48.0) * u * u + 12.0,
+        6 => ((64.0 * u * u - 480.0) * u * u + 720.0) * u * u - 120.0,
+        _ => unreachable!("only even orders 2, 4, 6 are used"),
+    }
+}
+
+/// d^k/dx^k exp(-x^2/Lam^2) = (-1)^k Lam^{-k} H_k(x/Lam) exp(-x^2/Lam^2).
+#[inline]
+fn f_deriv(k: usize, x: f64, lam: f64) -> f64 {
+    let u = x / lam;
+    let sign = if k % 2 == 0 { 1.0 } else { -1.0 };
+    sign * hermite_poly(k, u) / lam.powi(k as i32) * (-u * u).exp()
+}
+
+/// Divided difference g[a,b] = (F'(a) - F'(b)) / (a - b).
+/// For |a - b| <= 1e-4 the 4th-order Taylor expansion around c = (a+b)/2 is used,
+///   g = F''(c) + (h^2/6) F''''(c) + (h^4/120) F^(6)(c),  h = (a-b)/2,
+/// which removes the cancellation of the direct quotient on near-degenerate pairs.
+#[inline]
+fn g_divided(a: f64, b: f64, lam: f64) -> f64 {
+    let d = a - b;
+    if d.abs() <= 1e-4 {
+        let c = 0.5 * (a + b);
+        let h2 = 0.25 * d * d;
+        f_deriv(2, c, lam) + h2 / 6.0 * f_deriv(4, c, lam) + h2 * h2 / 120.0 * f_deriv(6, c, lam)
+    } else {
+        (f_prime(a, lam) - f_prime(b, lam)) / d
+    }
 }
 
 /// Exact second Duhamel variation for a real 1-form A on the internal edges.
@@ -1729,12 +2340,7 @@ fn duhamel_s2(dec: &DecComplex, evals: &[f64], evecs: &[Cpx], field: &[f64], lam
             let bmq = b[bm_row + q].norm2();
             if bmq == 0.0 { continue; }
             let bb = evals[q];
-            let g = if (a - bb).abs() <= 1e-10 {
-                f_second(0.5 * (a + bb), lam)
-            } else {
-                (f_prime(a, lam) - f_prime(bb, lam)) / (a - bb)
-            };
-            t2 += g * bmq;
+            t2 += g_divided(a, bb, lam) * bmq;
         }
     }
     (t1, t2, t1 + t2)
@@ -1969,12 +2575,7 @@ fn packed_duhamel_terms(
                 let bmq = b[bm + q].norm2();
                 if bmq == 0.0 { continue; }
                 let bb = evals[q];
-                let g = if (a - bb).abs() <= 1e-10 {
-                    f_second(0.5 * (a + bb), lam)
-                } else {
-                    (f_prime(a, lam) - f_prime(bb, lam)) / (a - bb)
-                };
-                t2 += g * bmq;
+                t2 += g_divided(a, bb, lam) * bmq;
             }
         }
         out.push((t1, t2, t1 + t2));
@@ -2195,7 +2796,7 @@ fn solve_dense(mut m: Vec<Vec<f64>>, mut b: Vec<f64>) -> (Vec<f64>, f64) {
 
 /// Unbiased least-squares separation of the even harmonics l = 0,2,4,6.
 /// Returns (A_2, A_4, A_6) and the conditioning indicator.
-fn ylm_ols(f: &[f64], dirs: &[Vec3], lmax: usize) -> ([f64; 3], f64, f64) {
+fn ylm_ols(f: &[f64], dirs: &[Vec3], lmax: usize) -> ([f64; 3], f64, f64, f64) {
     let nb = if lmax <= 4 { 15usize } else { 28 };
     let nd = dirs.len();
     let mut basis = Vec::with_capacity(nb);
@@ -2230,7 +2831,8 @@ fn ylm_ols(f: &[f64], dirs: &[Vec3], lmax: usize) -> ([f64; 3], f64, f64) {
         resid += (f[i] - pred) * (f[i] - pred);
         norm += f[i] * f[i];
     }
-    (out, cond, (resid / norm.max(1e-300)).sqrt())
+    let rel = (resid / norm.max(1e-300)).sqrt();
+    (out, cond, rel, resid.max(0.0).sqrt())
 }
 
 /// Cancellation-free fermionic entropy from w = lambda (1 - lambda) in [0, 1/4].

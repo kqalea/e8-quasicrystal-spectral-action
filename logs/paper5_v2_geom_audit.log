@@ -1,0 +1,48 @@
+=========================================================================
+Paper 5 v2.0 geometry audit (--geom-audit)
+  ambient R_box = 8.50 (>= 2.5 buffer around every audited cell)
+  V_int(R) shell table, face-centroid identity C_u = V_u I,
+  and the single-cell traceless error E_u = G_u - V_u I of the edge-midpoint form.
+=========================================================================
+
+[geom] E8 ambient 2717 points, Z3 ambient 2553 points
+[geom] Voronoi cells with full faces built in 0.08s
+
+[shell] R      E8 N   E8 N/Vball  E8 sumV/Vball   Z3 N   Z3 N/Vball  Z3 sumV/Vball
+[shell] 3.00     133    1.175978    1.2553363698     123    1.087559    1.0875587778
+[shell] 3.50     193    1.074644    1.1179307944     179    0.996690    0.9966904308
+[shell] 4.00     223    0.831833    0.9471900620     257    0.958660    0.9586598525
+[shell] 4.50     303    0.793810    0.8668872253     389    1.019116    1.0191156027
+[shell] 4.80     525    1.133305    1.1609842275     461    0.995150    0.9951501297
+[shell] 5.00     525    1.002676    1.0271645415     515    0.983578    0.9835775483
+[shell] 5.20     645    1.095118    1.1062960564     619    1.050974    1.0509740887
+[shell] 5.50     705    1.011608    1.0193314905     739    1.060395    1.0603952181
+[shell] 6.00     945    1.044454    1.0186504919     925    1.022349    1.0223494608
+
+[cell] Eq. (1) audit at R_int = 4.50
+[cell] E8: N = 303, max||C-VI||/V = 2.120e-15 (expect < 1e-13), max|tr E|/V = 1.670e-15
+[cell] E8: ||E_u||_F/V_u  mean = 2.505948e-1, rms = 2.754314e-1, max = 4.662947e-1
+[cell] E8: core sum  origin(r<=3.0) ||sum E||/(sum V) = 8.309e-17   off-centre(x0=(0.37,0.53,0.29)) = 4.709e-3
+[cell] Z3: N = 389, max||C-VI||/V = 1.923e-16 (expect < 1e-13), max|tr E|/V = 3.331e-16
+[cell] Z3: ||E_u||_F/V_u  mean = 1.922963e-16, rms = 1.922963e-16, max = 1.922963e-16
+[cell] Z3: core sum  origin(r<=3.0) ||sum E||/(sum V) = 1.923e-16   off-centre(x0=(0.37,0.53,0.29)) = 1.923e-16
+[gate G1a] E8 max||C_u - V_u I||_F/V_u = 2.120e-15 (threshold < 1e-13)
+[gate G1b] E8 max|tr E_u|/V_u = 1.670e-15 (threshold < 1e-13)
+[gate G1c] E8 origin-core cancellation = 8.309e-17 (threshold < 1e-13)
+[audit] E8 mean||E||/V = 2.505948e-1  rms = 2.754314e-1  max = 4.662947e-1  (N = 303)
+[audit] off-centre residual = 4.709e-3 (I_h does not apply)
+
+[cell] Eq. (1) audit at R_int = 5.20
+[cell] E8: N = 645, max||C-VI||/V = 2.732e-15 (expect < 1e-13), max|tr E|/V = 1.991e-15
+[cell] E8: ||E_u||_F/V_u  mean = 3.152062e-1, rms = 3.427669e-1, max = 5.255110e-1
+[cell] E8: core sum  origin(r<=3.0) ||sum E||/(sum V) = 8.309e-17   off-centre(x0=(0.37,0.53,0.29)) = 4.709e-3
+[cell] Z3: N = 619, max||C-VI||/V = 1.923e-16 (expect < 1e-13), max|tr E|/V = 3.331e-16
+[cell] Z3: ||E_u||_F/V_u  mean = 1.922963e-16, rms = 1.922963e-16, max = 1.922963e-16
+[cell] Z3: core sum  origin(r<=3.0) ||sum E||/(sum V) = 1.923e-16   off-centre(x0=(0.37,0.53,0.29)) = 1.923e-16
+[gate G1a] E8 max||C_u - V_u I||_F/V_u = 2.732e-15 (threshold < 1e-13)
+[gate G1b] E8 max|tr E_u|/V_u = 1.991e-15 (threshold < 1e-13)
+[gate G1c] E8 origin-core cancellation = 8.309e-17 (threshold < 1e-13)
+[audit] E8 mean||E||/V = 3.152062e-1  rms = 3.427669e-1  max = 5.255110e-1  (N = 645)
+[audit] off-centre residual = 4.709e-3 (I_h does not apply)
+
+[geom-audit] complete, total 0.11s

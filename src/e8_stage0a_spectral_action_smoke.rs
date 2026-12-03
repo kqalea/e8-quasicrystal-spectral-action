@@ -1528,7 +1528,59 @@ fn run_electric_audit() {
     println!("\n[electric-audit] complete, total {:.2}s", t_all.elapsed().as_secs_f64());
 }
 
+/// Off-origin high-k0 scaling of the spatial anisotropy (reviewer M2).
+fn run_off_origin_highk() {
+    let t_all = Instant::now();
+    println!("=========================================================================");
+    println!("Paper 5 v2.0 off-origin high-k0 audit (--off-origin-highk)");
+    println!("  window centre x0 = (0.37, 0.53, 0.29), R_win = 3.00, Lam = 1.20, 8 directions");
+    println!("=========================================================================\n");
+    let e8 = build_dec_complex(generate_e8_h3_points(R_BOX, W_PERP), R_INT, "E8/H3");
+    let z3 = build_dec_complex(generate_cubic_points(R_BOX), R_INT, "Z3");
+    let n_e = 4 * e8.pos.len();
+    let n_z = 4 * z3.pos.len();
+    let h0e = assemble_h(&e8, None);
+    let (eve, vece) = hermitian_eigen(&h0e, n_e);
+    let h0z = assemble_h(&z3, None);
+    let (evz, vecz) = hermitian_eigen(&h0z, n_z);
+    let dirs = fibonacci_directions(8);
+    let x0 = Vec3::new(0.37, 0.53, 0.29);
+    let wr = 3.0_f64;
+    let lam = [LAM_MAIN];
+    let k0s = [0.35_f64, 0.55, 0.75, 1.0, 1.5, 2.0];
+    for (tag, dec, ev, vec, act) in [
+        ("E8", &e8, &eve, &vece, active_rows(&e8)),
+        ("Z3", &z3, &evz, &vecz, active_rows(&z3)),
+    ] {
+        let bg = window_background_win(dec, ev, vec, &act, &lam, x0, wr);
+        let mut cvs: Vec<f64> = Vec::new();
+        for &k0 in &k0s {
+            let z = scan_zym_win(dec, ev, vec, &dirs, k0, &lam, &act, 8, x0, wr);
+            let nb = n_b_win(dec, k0, x0, wr);
+            let vals: Vec<f64> = z.iter().map(|v| v[0] - bg[0] / nb).collect();
+            let (m, cv) = mean_cv(&vals);
+            println!("[offk] {} k0 = {:.2}: Z_B^wave = {:+.6e}, CV = {:.3e}%", tag, k0, m, cv);
+            cvs.push(cv);
+        }
+        // log-log fit CV ~ k0^p over the six points
+        let xs: Vec<f64> = k0s.iter().map(|x| x.ln()).collect();
+        let ys: Vec<f64> = cvs.iter().map(|c| c.max(1e-300).ln()).collect();
+        let m = xs.len() as f64;
+        let sx: f64 = xs.iter().sum();
+        let sy: f64 = ys.iter().sum();
+        let sxx: f64 = xs.iter().map(|x| x * x).sum();
+        let sxy: f64 = xs.iter().zip(ys.iter()).map(|(x, y)| x * y).sum();
+        let p = (m * sxy - sx * sy) / (m * sxx - sx * sx);
+        println!("[offk] {}: CV(k0) log-log slope p = {:.4}", tag, p);
+    }
+    println!("\n[offk] complete, {:.2}s", t_all.elapsed().as_secs_f64());
+}
+
 fn main() {
+    if std::env::args().any(|a| a == "--off-origin-highk") {
+        run_off_origin_highk();
+        return;
+    }
     if std::env::args().any(|a| a == "--electric-audit") {
         run_electric_audit();
         return;

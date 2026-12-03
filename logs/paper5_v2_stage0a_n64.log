@@ -1,0 +1,111 @@
+=========================================================================
+Paper 5 Stage 0a -- spectral-action smoke test: one diagonalisation, three payoffs
+  canonical E8->H3: w_perp = 0.80, R_box = 7.50, R_int = 4.50
+  equal-density Z^3 control: integer lattice (density 1), same R_box / R_int
+  r_W = 1.00, m_0 = 0.05; kinetic term carries star1_uv (DEC dual 1-form)
+=========================================================================
+
+[geom] E8->H3 ambient point set: 1727 points, generated in 0.01s
+[geom] E8 DEC built in 0.01s
+[geom] E8/H3: V_int = 303 (4V = 1212), E_int = 1290, mean coordination = 8.515, a_eff = 1.029790
+[geom] E8/H3 star0: mean 1.092059 min 0.812581 max 1.918243 | star1: mean 0.566005 min 0.070726 max 1.656140
+[gate G1] E8 Voronoi divergence closure = 2.078e-15 (threshold < 1e-14)
+
+[geom] Z^3 ambient point set: 1791 points, generated in 0.00s
+[geom] Z3: V_int = 389 (4V = 1556), E_int = 960, mean coordination = 4.936, a_eff = 1.000000
+[geom] Z3 star0: mean 1.000000 min 1.000000 max 1.000000 | star1: mean 1.000000 min 1.000000 max 1.000000
+[gate G1] Z3 Voronoi divergence closure = 0.000e0 (threshold < 1e-14)
+[gate] Z3 exact unit cells: max |star0 - 1| = 1.110e-16, max |star1 - 1| = 0.000e0 (threshold < 1e-12)
+
+[gate G2] E8 H_0 assembled 1212 x 1212 in 0.01s
+[gate G2] E8 Hermiticity: max |H - H^dag| = 0.000e0 (rel 0.000e0), threshold 1e-14
+
+[gate G2] Z3 H_0 assembled 1556 x 1556 in 0.01s
+[gate G2] Z3 Hermiticity: max |H - H^dag| = 0.000e0 (rel 0.000e0), threshold 1e-14
+
+[gate G3] E8 exact U(1) covariance (random gauge orbit): max |H[U^g] - G H[1] G^dag| = 0.000e0 (rel 0.000e0) in 0.01s, threshold 1e-13
+[gate G3] Z3 exact U(1) covariance: max |H[U^g] - G H[1] G^dag| = 0.000e0 (rel 0.000e0), threshold 1e-13
+
+[gate G4] periodic Z3 torus (n = 4, 256 sites) Bloch plane-wave residual = 1.107e-15 in 0.00s, threshold 1e-13
+[gate G4] this validates the 4x4 spinor algebra, the hopping signs and the Wilson term
+
+[step 2] torus 256x256 calibration: residual = 4.117e-15, orthonormality = 5.773e-15, max |lambda - analytic| = 2.931e-14 (0.08s)
+
+[step 2] E8 H_0 eigendecomposition (1212 x 1212) in 8.06s
+[step 2] residual ||H V - V diag(lambda)||_F / ||H||_F = 9.211e-15 (threshold 1e-13)
+[step 2] orthonormality ||V^dag V - 1||_max = 1.688e-14 (threshold 1e-13)
+[step 2] spectrum: lambda_min = -5.106139, lambda_max = 5.106139, min |lambda| = 0.514820, #|lambda| < 0.1 = 0
+[step 2] 8 smallest |lambda|: -0.8930 -0.8930 -0.8023 -0.8023 0.8023 0.8023 0.8023 0.8930
+
+[step 3] exact Duhamel second variation (Lam = 1.20)
+[gate G5] pure-gauge field: H_2 term = -7.505264e0, H_1 term = +7.505264e0, S'' = +1.208e-13
+[gate G5] |S''| / (|H_2 term| + |H_1 term|) = 8.047e-15; absolute threshold 1e-12 (1.24s)
+
+[gate G6] small cavity: V_int = 61, 4V = 244, max |A_uv| = 1.2481, S'' = +2.96678906e-2 (0.07s)
+[gate G6] finite difference eps = 1.0e-3: S''_FD = +2.96679348e-2, S''_Duhamel = +2.96678906e-2, rel diff = 1.490e-6 (threshold 1e-4)
+[gate G6] finite difference eps = 5.0e-4: S''_FD = +2.96679765e-2, S''_Duhamel = +2.96678906e-2, rel diff = 2.897e-6 (threshold 1e-4)
+
+[gate G7] packed cos+i sin transform vs separate phases: S''_packed = +1.31779275e-1, S''_cos+sin = +1.31779275e-1, rel = 1.601e-14 (threshold 1e-12)
+[gate G7] active-row restriction vs full contraction (V_act = 244/61): rel = 0.000e0 (threshold 1e-12)
+
+[conf] direction budget: n_main = 64, n_side = 24, harmonic basis l_max = 6 (full work order: 64 main)
+
+[scan] E8: 64 dirs at k0 = 0.55, 24 dirs at 0.35 and 0.75, total 221.2s
+[scan] per-direction cost (E8, 2 polarisations, 3 Lambda) = 1.975s
+[scan] Z3 eigendecomposition 1556 x 1556 in 121.05s: residual = 1.118e-14, orthonormality = 1.865e-14
+[scan] Z3: same schedule in 827.7s
+
+[gate G9] I_h orbit check (7 directions generated from one generic k):
+[gate G9]   E8 (exact I_h lattice): max relative deviation of Z_YM = 8.802e-14 (threshold 1e-12)
+[gate G9]   Z3 (O_h lattice, same I_h rotations): 5.590e-3 (expected symmetry breaking)
+
+[harm] direct estimator and 28-function OLS (f = Z_YM/mean - 1); OLS requires n_main > 56 (have 64)
+[harm] Lambda = 0.80
+[harm]   E8: mean = +9.894242e-2, CV = 5.102e-4% ; A_est(2,4,6) = 1.86e-7 3.16e-7 5.07e-6 ; A_OLS = 4.49e-11 7.25e-11 5.14e-6 (rcond 9.18e-1, cond 1.09e0, rel_resid 1.6e-4, abs_resid 6.4e-9)
+[harm]   Z3: mean = +9.060076e-2, CV = 5.159e-2% ; A_est(2,4,6) = 1.89e-5 5.24e-4 4.52e-5 ; A_OLS = 1.98e-8 5.09e-4 2.06e-6 (rcond 9.18e-1, cond 1.09e0, rel_resid 6.8e-4, abs_resid 2.8e-6)
+[harm] Lambda = 1.20
+[harm]   E8: mean = +1.174659e-1, CV = 7.276e-5% ; A_est(2,4,6) = 2.65e-8 4.50e-8 7.24e-7 ; A_OLS = 5.50e-12 9.62e-12 7.34e-7 (rcond 9.18e-1, cond 1.09e0, rel_resid 1.5e-4, abs_resid 8.6e-10)
+[harm]   Z3: mean = +1.149081e-1, CV = 2.210e-1% ; A_est(2,4,6) = 8.06e-5 2.25e-3 1.92e-4 ; A_OLS = 7.63e-9 2.18e-3 3.35e-6 (rcond 9.18e-1, cond 1.09e0, rel_resid 6.2e-5, abs_resid 1.1e-6)
+[harm] Lambda = 1.50
+[harm]   E8: mean = +1.093382e-1, CV = 5.840e-6% ; A_est(2,4,6) = 2.14e-9 3.64e-9 5.81e-8 ; A_OLS = 2.53e-11 4.04e-11 5.89e-8 (rcond 9.18e-1, cond 1.09e0, rel_resid 7.6e-3, abs_resid 3.6e-9)
+[harm]   Z3: mean = +1.113966e-1, CV = 2.798e-1% ; A_est(2,4,6) = 1.02e-4 2.84e-3 2.41e-4 ; A_OLS = 6.44e-9 2.76e-3 6.36e-7 (rcond 9.18e-1, cond 1.09e0, rel_resid 4.1e-5, abs_resid 9.2e-7)
+[harm] null-floor calibration with 64 directions:
+[harm]   f = const: A_est = 2.23e-2 2.80e-2 3.45e-2
+[harm]   I_h l=6 synthetic: A_est = 3.22e-3 5.48e-3 8.80e-2
+[harm]   O_h l=4 synthetic: A_est = 6.47e-3 1.80e-1 1.53e-2
+[bg] k0 = 0 window-curl background (B_win = grad W x eps is not pure gauge):
+[bg]   E8: S''_0(Lam=0.8,1.2,1.5) = +4.173315e-1 +4.906488e-1 +4.624835e-1
+[bg]   Z3: S''_0(Lam=0.8,1.2,1.5) = +3.979843e-1 +4.931791e-1 +4.709193e-1
+[harm] k0 dependence (Lambda = 1.2), raw and background-subtracted:
+[harm]   E8 k0 = 0.35: Z_YM_raw = +2.333654e-1, CV = 3.166e-5%, Z_YM_wave = +4.050645e-2
+[harm]   E8 k0 = 0.55: Z_YM_raw = +1.174659e-1, CV = 7.276e-5%, Z_YM_wave = +3.936603e-2
+[harm]   E8 k0 = 0.75: Z_YM_raw = +7.978444e-2, CV = 1.505e-4%, Z_YM_wave = +3.778405e-2
+[harm]   Z3 k0 = 0.35: Z_YM_raw = +2.318164e-1, CV = 9.680e-2%, Z_YM_wave = +3.726283e-2
+[harm]   Z3 k0 = 0.55: Z_YM_raw = +1.149081e-1, CV = 2.210e-1%, Z_YM_wave = +3.612199e-2
+[harm]   Z3 k0 = 0.75: Z_YM_raw = +7.690427e-2, CV = 3.878e-1%, Z_YM_wave = +3.453484e-2
+[harm]   CV ratio Z3/E8 = 3.037e3
+[harm]   A_4 ratio Z3/E8 = 4.989e4 (estimator), Z3 A_4 = 2.245e-3
+[harm]   note: with 64 directions the estimator floor must be read off the null-floor table above
+
+[area] Dirac-sea entanglement entropy, 8 non-origin observers
+[area] R = 1.4: <S> = 5.485451e0, <sites> = 11.4, S/(4 pi R^2) = 2.227134e-1 (8 observers)
+[area] R = 1.8: <S> = 9.410144e0, <sites> = 24.9, S/(4 pi R^2) = 2.311221e-1 (8 observers)
+[area] R = 2.2: <S> = 1.238606e1, <sites> = 38.1, S/(4 pi R^2) = 2.036470e-1 (8 observers)
+[area] R = 2.6: <S> = 1.874442e1, <sites> = 67.5, S/(4 pi R^2) = 2.206559e-1 (8 observers)
+[area] E8: alpha_Dirac = 2.172931e-1; alpha_1/2 = alpha_Dirac/4 = 5.432326e-2
+[area] Z3 control:
+[area]   Z3 R = 1.4: <S> = 5.918334e0, <sites> = 11.8, S/(4 pi R^2) = 2.402888e-1
+[area]   Z3 R = 1.8: <S> = 9.665285e0, <sites> = 23.5, S/(4 pi R^2) = 2.373886e-1
+[area]   Z3 R = 2.2: <S> = 1.468265e1, <sites> = 44.2, S/(4 pi R^2) = 2.414066e-1
+[area]   Z3 R = 2.6: <S> = 2.108726e1, <sites> = 74.2, S/(4 pi R^2) = 2.482353e-1
+[area] Z3: alpha_Dirac = 2.445887e-1; alpha_1/2 = 6.114717e-2
+[area] a_eff: E8 = 1.029790 (a_eff^2 = 1.060468), Z3 = 1.000000
+[area] E8: alpha_1/2_raw = 5.432326e-2, alpha_1/2_eff = 5.760806e-2
+[area] Z3: alpha_1/2_raw = 6.114717e-2, alpha_1/2_eff = 6.114717e-2
+[area] ratio alpha_1/2_eff(E8)/alpha_1/2_eff(Z3) = 0.942121
+[area] eta_1/2^WD = alpha_1/2_eff / 0.02694 = 2.138384
+[area] kappa_SM^WD = 2 sqrt(0.02694 (4 + 90 eta_1/2 + 24)) = 4.874031 l_P
+[area] kappa_SM^WD+C (Scheme C eta_1 = 0.4489) = 4.725559 l_P
+[area] timing 5.1s
+
+[stage 0a] pipeline complete, total 1108.96s

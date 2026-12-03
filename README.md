@@ -1,6 +1,7 @@
 # e8-quasicrystal-spectral-action
 
 [![CI](https://github.com/kqalea/e8-quasicrystal-spectral-action/actions/workflows/ci.yml/badge.svg)](https://github.com/kqalea/e8-quasicrystal-spectral-action/actions/workflows/ci.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24775982.svg)](https://doi.org/10.5281/zenodo.24775982)
 
 Two dependency-free Rust engines that evaluate the exact one-loop spectral action of a single
 metric- and gauge-covariant Voronoi–DEC Wilson–Dirac operator on a three-dimensional
@@ -124,9 +125,9 @@ source of truth; if a number is not in a log, it is derived from logged values i
 
 ## Citation
 
-Machine-readable metadata is in [`CITATION.cff`](CITATION.cff). The Zenodo Concept DOI is
-assigned on the first archival release and will be added here and to `CITATION.cff` when it
-exists.
+Machine-readable metadata is in [`CITATION.cff`](CITATION.cff). Zenodo Concept DOI (all
+versions; always resolves to the latest):
+[`10.5281/zenodo.24775982`](https://doi.org/10.5281/zenodo.24775982).
 
 ## License
 

@@ -1,7 +1,12 @@
-# Paper 5 v1.0.0 — one-loop spectral action on a 3D icosahedral quasicrystal
+# Paper 5 v1.0.1 — Zenodo Concept DOI recorded
 
-Initial public archival release. Two zero-dependency Rust engines, the six execution logs the
-manuscript cites, four pure-`pgfplots` figure sources, and the 17-page manuscript.
+Patch release. The engines, the six execution logs, the four figure sources, the 17-page
+manuscript and every scientific number are unchanged from v1.0.0. This release records the
+Zenodo Concept DOI and points the manuscript's Data Availability statement at the public
+repository.
+
+**Concept DOI** (all versions; always resolves to the latest):
+[`10.5281/zenodo.24775982`](https://doi.org/10.5281/zenodo.24775982)
 
 > **Scope in one line.** This is a one-loop background-field spectral-action computation on a
 > fixed cut-and-project lattice, not a dynamical quantum-gravity simulation. The fixed lattice
@@ -105,4 +110,4 @@ repository contains no external data at all.
 - Paper 3A discrete Regge gravity — [10.5281/zenodo.24750508](https://doi.org/10.5281/zenodo.24750508)
 - Paper 3B multi-spin black-hole entropy — [10.5281/zenodo.24759523](https://doi.org/10.5281/zenodo.24759523)
 
-**Concept DOI** for this artifact: assigned on the first Zenodo release.
+**Concept DOI** (always resolves to the latest version): [`10.5281/zenodo.24775982`](https://doi.org/10.5281/zenodo.24775982)

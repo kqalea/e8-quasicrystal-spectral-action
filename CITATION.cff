@@ -14,9 +14,10 @@ authors:
     email: "dev@jecision.com"
     affiliation: "Jecision Co., Ltd."
     orcid: "https://orcid.org/0009-0007-5349-6846"
-version: 1.0.0
+version: 1.0.1
 date-released: "2026-12-03"
 license: MIT
+doi: "10.5281/zenodo.24775982"
 repository-code: "https://github.com/kqalea/e8-quasicrystal-spectral-action"
 url: "https://github.com/kqalea/e8-quasicrystal-spectral-action"
 keywords:

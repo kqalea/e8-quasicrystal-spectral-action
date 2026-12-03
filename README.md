@@ -100,7 +100,8 @@ the traceability gate must pass.
 
 ## Citing
 
-See [`CITATION.cff`](CITATION.cff). The archived release is `v2.0.0` under the Zenodo Concept DOI
+See [`CITATION.cff`](CITATION.cff). The archived release is `v2.0.0`, version DOI `10.5281/zenodo.24791216`
+(`https://zenodo.org/records/24791216`), under the Zenodo Concept DOI
 `10.5281/zenodo.24775982`. If you use the v1.0.x gravity numbers, do not: they are retracted
 ([manifest](logs/RETRACTED_v1_gravity.md)).
 

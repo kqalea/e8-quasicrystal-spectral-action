@@ -1,6 +1,6 @@
 # Release notes
 
-## v2.0.0 (2026-12-04) — symmetry-classification release
+## v2.0.0 (2026-12-03) — symmetry-classification release
 
 **This is the first release that supersedes the retracted v1.0.x curved-metric gravity numbers.**
 
@@ -65,7 +65,7 @@ a `W_4` plateau of `0.803x / 0.778x` of continuum at `Lambda = 1.5 / 2.0`, and
 
 ### Archival
 
-Zenodo Concept DOI `10.5281/zenodo.24775982` now points to this `v2.0.0` snapshot. The previous
+Zenodo version DOI `10.5281/zenodo.24791216` (record 24791216) is this `v2.0.0` snapshot; the Concept DOI `10.5281/zenodo.24775982` now resolves to it. The previous
 `v1.0.1` record carries a correction note in its description.
 
 ## v1.0.1 (2026-12-03)

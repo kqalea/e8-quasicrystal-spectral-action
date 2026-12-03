@@ -1581,7 +1581,7 @@ fn assemble_h_from_frames(dec: &DecComplex, frames: &[FrameAt], u2: &[[[Cpx; 2];
     //   (D_i psi)_u = (1/(2 V_u)) sum_v star1 (x_v-x_u)^i (U_spin(u,v) psi_v - psi_u)
     let id_u2 = [[Cpx::new(1.0, 0.0), Cpx::zero()], [Cpx::zero(), Cpx::new(1.0, 0.0)]];
     for u in 0..nv {
-        if dec.pos[u].norm() >= rw() { continue; }
+        if dec.pos[u].sub(wc()).norm() >= rw() { continue; }
         let dj = frames[u].delta_ij;
         let nb = &adj[u];
         if nb.is_empty() { continue; }
@@ -1830,17 +1830,20 @@ fn run_off_origin_grav() {
     let t_all = Instant::now();
     println!("=========================================================================");
     println!("Paper 5 v2.0 off-origin gravity audit (--off-origin-grav)");
-    println!("  4 symmetric centres |x_c| = 0.60, W_4, R_win = 3.00, Lam = 1.20, k0 = 0.55, 8 directions");
+    println!("  zero-centroid tetrahedral centres |x_c| = 0.60, W_4, R_win = 3.00,");
+    println!("  Lam = 1.20, k0 = 0.55, 8 directions, isotropic k0 = 0 background");
     println!("=========================================================================\n");
+    let t = 0.60 / 3.0_f64.sqrt();
     let centres = [
-        Vec3::new(0.60, 0.0, 0.0),
-        Vec3::new(0.0, 0.60, 0.0),
-        Vec3::new(0.0, 0.0, 0.60),
-        Vec3::new(-0.60, 0.0, 0.0),
+        Vec3::new(t, t, t),
+        Vec3::new(t, -t, -t),
+        Vec3::new(-t, t, -t),
+        Vec3::new(-t, -t, t),
     ];
     let dirs = fibonacci_directions(8);
     let lam = 1.20_f64;
     let k0 = 0.55_f64;
+    let axes = [Vec3::new(1.0, 0.0, 0.0), Vec3::new(0.0, 1.0, 0.0), Vec3::new(0.0, 0.0, 1.0)];
     let e8 = build_dec_complex(generate_e8_h3_points(R_BOX, W_PERP), R_INT, "E8/H3");
     let z3 = build_dec_complex(generate_cubic_points(R_BOX), R_INT, "Z3");
     let n_e = 4 * e8.pos.len();
@@ -1850,17 +1853,27 @@ fn run_off_origin_grav() {
     let h0z = assemble_h(&z3, None);
     let (evz, vecz) = hermitian_eigen(&h0z, n_z);
     set_rw(3.0);
-    let (bep, bex) = tt_tensors(Vec3::new(0.0, 0.0, 1.0));
+    let mut bar_cv: Vec<f64> = Vec::new();
     for (tag, dec, ev, vec, h0) in [
         ("E8", &e8, &eve, &vece, &h0e),
         ("Z3", &z3, &evz, &vecz, &h0z),
     ] {
         let mut centre_means: Vec<f64> = Vec::new();
         let mut centre_cvs: Vec<f64> = Vec::new();
+        let mut per_centre: Vec<Vec<f64>> = Vec::new();
         for (ci, &c) in centres.iter().enumerate() {
             set_wc(c);
-            let s_bg = 0.5 * (s2_tt_w4(dec, ev, vec, h0, Vec3::zero(), bep, lam)
-                            + s2_tt_w4(dec, ev, vec, h0, Vec3::zero(), bex, lam));
+            // isotropic k0 = 0 background: three orthogonal axes x two polarisations
+            let mut s_bg = 0.0_f64;
+            let mut cnt = 0.0_f64;
+            for &ax in &axes {
+                let (e1, e2) = tt_tensors(ax);
+                for e in [e1, e2] {
+                    s_bg += s2_tt_w4(dec, ev, vec, h0, Vec3::zero(), e, lam);
+                    cnt += 1.0;
+                }
+            }
+            s_bg /= cnt;
             let nh = n_h_w4(dec, k0);
             let mut vals: Vec<f64> = Vec::new();
             for &dir in &dirs {
@@ -1871,10 +1884,11 @@ fn run_off_origin_grav() {
                 vals.push((s_tt - s_bg) / nh);
             }
             let (m, cv) = mean_cv(&vals);
-            println!("[offgrav] {} centre {} ({:.2},{:.2},{:.2}): Z_grav = {:+.6e}, CV = {:.4}%",
+            println!("[offgrav] {} centre {} ({:+.3},{:+.3},{:+.3}): Z_grav = {:+.6e}, CV = {:.4}%",
                      tag, ci + 1, c.x, c.y, c.z, m, cv);
             centre_means.push(m);
             centre_cvs.push(cv);
+            per_centre.push(vals);
         }
         let mean_of_means: f64 = centre_means.iter().sum::<f64>() / centre_means.len() as f64;
         let var: f64 = centre_means.iter().map(|x| (x - mean_of_means) * (x - mean_of_means)).sum::<f64>()
@@ -1883,8 +1897,17 @@ fn run_off_origin_grav() {
                  tag, mean_of_means, 100.0 * var.sqrt() / mean_of_means.abs().max(1e-300),
                  centre_cvs.iter().cloned().fold(f64::INFINITY, f64::min),
                  centre_cvs.iter().cloned().fold(0.0_f64, f64::max));
+        // signed 4-centre spatial average per direction: Z_bar(khat) = mean_c Z_c(khat)
+        let mut bar: Vec<f64> = vec![0.0; dirs.len()];
+        for vals in &per_centre {
+            for (d, x) in vals.iter().enumerate() { bar[d] += 0.25 * x; }
+        }
+        let (mb, cvb) = mean_cv(&bar);
+        println!("[offgrav] {}: 4-centre bar Z_grav = {:+.6e}, CV(Z_grav_bar) = {:.4}%",
+                 tag, mb, cvb);
+        bar_cv.push(cvb);
     }
-    // E8 vs Z3 ratio of the 4-centre means
+    println!("[offgrav] CV(Z_grav_bar) ratio Z3/E8 = {:.4}", bar_cv[1] / bar_cv[0].max(1e-300));
     set_wc(Vec3::zero());
     println!("\n[offgrav] complete, {:.2}s", t_all.elapsed().as_secs_f64());
 }

@@ -22,18 +22,22 @@ Paper 5 v2.0 off-origin high-k0 audit (--off-origin-highk)
 
 =========================================================================
 Paper 5 v2.0 off-origin gravity audit (--off-origin-grav)
-  4 symmetric centres |x_c| = 0.60, W_4, R_win = 3.00, Lam = 1.20, k0 = 0.55, 8 directions
+  zero-centroid tetrahedral centres |x_c| = 0.60, W_4, R_win = 3.00,
+  Lam = 1.20, k0 = 0.55, 8 directions, isotropic k0 = 0 background
 =========================================================================
 
-[offgrav] E8 centre 1 (0.60,0.00,0.00): Z_grav = +1.245190e-2, CV = 8.3440%
-[offgrav] E8 centre 2 (0.00,0.60,0.00): Z_grav = +8.401790e-3, CV = 12.0199%
-[offgrav] E8 centre 3 (0.00,0.00,0.60): Z_grav = +9.696575e-3, CV = 8.5938%
-[offgrav] E8 centre 4 (-0.60,0.00,0.00): Z_grav = +1.245187e-2, CV = 8.3438%
-[offgrav] E8: 4-centre mean Z_grav = +1.075053e-2, CV across centres = 16.3886%, single-centre CV range = 8.344%..12.020%
-[offgrav] Z3 centre 1 (0.60,0.00,0.00): Z_grav = +2.323984e-2, CV = 23.6271%
-[offgrav] Z3 centre 2 (0.00,0.60,0.00): Z_grav = +2.321563e-2, CV = 23.8092%
-[offgrav] Z3 centre 3 (0.00,0.00,0.60): Z_grav = +2.284719e-2, CV = 24.2091%
-[offgrav] Z3 centre 4 (-0.60,0.00,0.00): Z_grav = +2.323984e-2, CV = 23.6271%
-[offgrav] Z3: 4-centre mean Z_grav = +2.313562e-2, CV across centres = 0.7211%, single-centre CV range = 23.627%..24.209%
+[offgrav] E8 centre 1 (+0.346,+0.346,+0.346): Z_grav = +1.006424e-2, CV = 10.0335%
+[offgrav] E8 centre 2 (+0.346,-0.346,-0.346): Z_grav = +1.034810e-2, CV = 8.4107%
+[offgrav] E8 centre 3 (-0.346,+0.346,-0.346): Z_grav = +1.028379e-2, CV = 9.6888%
+[offgrav] E8 centre 4 (-0.346,-0.346,+0.346): Z_grav = +1.028117e-2, CV = 8.0602%
+[offgrav] E8: 4-centre mean Z_grav = +1.024432e-2, CV across centres = 1.0481%, single-centre CV range = 8.060%..10.034%
+[offgrav] E8: 4-centre bar Z_grav = +1.024432e-2, CV(Z_grav_bar) = 1.2351%
+[offgrav] Z3 centre 1 (+0.346,+0.346,+0.346): Z_grav = +2.305181e-2, CV = 24.2030%
+[offgrav] Z3 centre 2 (+0.346,-0.346,-0.346): Z_grav = +2.310197e-2, CV = 23.9518%
+[offgrav] Z3 centre 3 (-0.346,+0.346,-0.346): Z_grav = +2.309308e-2, CV = 23.8229%
+[offgrav] Z3 centre 4 (-0.346,-0.346,+0.346): Z_grav = +2.306933e-2, CV = 23.5595%
+[offgrav] Z3: 4-centre mean Z_grav = +2.307905e-2, CV across centres = 0.0855%, single-centre CV range = 23.560%..24.203%
+[offgrav] Z3: 4-centre bar Z_grav = +2.307905e-2, CV(Z_grav_bar) = 23.8698%
+[offgrav] CV(Z_grav_bar) ratio Z3/E8 = 19.3266
 
-[offgrav] complete, 821.41s
+[offgrav] complete, 252.80s

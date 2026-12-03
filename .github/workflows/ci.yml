@@ -48,7 +48,7 @@ jobs:
           set -euo pipefail
           test -f paper/paper_5.tex
           test -f paper/paper_5.pdf
-          for f in fig1_gauge_ols_a6 fig2_ergodicity_self_avg fig3_gravity_schur_scaling fig4_fermion_area_kappa; do
+          for f in fig1_gauge_electric_ols fig2_offorigin_highk_ergo fig3_gravity_schur_lam fig4_rwin_offgrav; do
             test -f "paper/figs/$f.tex"
             test -f "paper/figs/$f.pdf"
           done

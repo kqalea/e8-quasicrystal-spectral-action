@@ -1,0 +1,64 @@
+\documentclass[border={6pt 6pt 8pt 6pt}]{standalone}
+\usepackage{amsmath,amssymb}
+\usepackage{pgfplots}
+\usepgfplotslibrary{groupplots}
+\pgfplotsset{compat=1.18}
+\definecolor{cE8}{RGB}{20,90,160}
+\definecolor{cZ3}{RGB}{190,60,40}
+\definecolor{cGr}{RGB}{30,130,80}
+\begin{document}
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=2 by 1, horizontal sep=2.2cm},
+  width=7.2cm, height=5.8cm,
+  tick label style={font=\scriptsize}, label style={font=\small},
+  title style={font=\small},
+  legend style={font=\tiny, draw=gray!40, fill=white, fill opacity=0.94,
+                text opacity=1, cells={anchor=west}},
+  grid=major, grid style={gray!20},
+]
+\nextgroupplot[
+  title={(a) $R_{\mathrm{win}}$ shear/envelope separation ($W_4$)},
+  xlabel={window radius $R_{\mathrm{win}}$},
+  ylabel={normalized background $S''_0 / \sum V W_4^2$},
+  xmin=2.65, xmax=3.95, ymin=-0.0265, ymax=-0.0220,
+  legend pos=north east,
+]
+\addplot[color=cE8, mark=*, mark size=2.5pt, thick] coordinates {
+  (2.80,-0.023132) (3.30,-0.023522) (3.80,-0.024310) };
+\addlegendentry{measured $S''_0 / \sum V W_4^2$}
+\addplot[color=cGr, mark=triangle*, mark size=2.3pt, thick, dashed] coordinates {
+  (2.80,-0.023132) (3.30,-0.023806) (3.80,-0.024310) };
+\addlegendentry{$c_{\mathrm{vol}} + c_{\mathrm{grad}}\frac{\sum V|\nabla W_4|^2}{\sum V W_4^2}$}
+\addplot[color=black!60, dotted, thick, domain=2.65:3.95] {-0.02552};
+\addlegendentry{bulk limit $c_{\mathrm{vol}}=-0.02552$}
+\node[font=\tiny, anchor=south west, align=left, color=cGr] at (axis cs:2.72,-0.0261)
+  {At $R_{\mathrm{win}}=3.80$: $95.3\%$ bulk shear,\\$+4.7\%$ envelope curvature ($1.2\%$ fit at $3.30$)};
+
+\nextgroupplot[
+  title={(b) Off-origin $V_4$ gravity audit ($k_0=0.55$)},
+  ybar=4pt, bar width=14pt,
+  symbolic x coords={Single, Avg4},
+  xtick={Single, Avg4},
+  xticklabels={Single centre ($|\mathbf{x}_c|{=}0.60$), Signed $V_4$ 4-centre avg.},
+  xticklabel style={font=\tiny},
+  ylabel={directional $\mathrm{CV}[Z_{\mathrm{grav}}]$ [\%]},
+  enlarge x limits=0.45,
+  ymin=0, ymax=30,
+  legend pos=north east,
+]
+\addplot[fill=cE8!75, draw=cE8, thick] coordinates {
+  (Single,9.05) (Avg4,1.235) };
+\addlegendentry{$D_6 \rightarrow H_3$ ($I_h$)}
+\addplot[fill=cZ3!70, draw=cZ3, thick] coordinates {
+  (Single,23.88) (Avg4,23.870) };
+\addlegendentry{$\mathbb{Z}^3$ ($O_h$)}
+\node[font=\tiny, anchor=south, color=cE8] at (axis cs:Single,9.3) {$8.1\text{--}10.0\%$};
+\node[font=\tiny, anchor=south, color=cE8] at (axis cs:Avg4,1.6) {$\mathbf{1.24\%}$};
+\node[font=\tiny, anchor=south, color=cZ3] at (axis cs:Single,24.2) {$23.9\%$};
+\node[font=\tiny, anchor=south, color=cZ3] at (axis cs:Avg4,24.2) {$23.9\%$};
+\draw[<->, thick, cGr] (axis cs:Avg4,5.0) -- (axis cs:Avg4,21.0)
+  node[midway, right, font=\tiny, fill=white, inner sep=1pt] {$19.3\times$};
+\end{groupplot}
+\end{tikzpicture}
+\end{document}

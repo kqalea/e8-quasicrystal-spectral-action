@@ -1,0 +1,59 @@
+\documentclass[border={6pt 6pt 8pt 6pt}]{standalone}
+\usepackage{amsmath,amssymb}
+\usepackage{pgfplots}
+\usepgfplotslibrary{groupplots}
+\pgfplotsset{compat=1.18}
+\definecolor{cE8}{RGB}{20,90,160}
+\definecolor{cZ3}{RGB}{190,60,40}
+\definecolor{cGr}{RGB}{30,130,80}
+\begin{document}
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=2 by 1, horizontal sep=2.1cm},
+  width=7.2cm, height=5.7cm,
+  tick label style={font=\scriptsize}, label style={font=\small},
+  title style={font=\small},
+  legend style={font=\tiny, draw=gray!40, fill=white, fill opacity=0.94,
+                text opacity=1, cells={anchor=west}},
+  grid=major, grid style={gray!20},
+]
+\nextgroupplot[
+  title={(a) Off-origin high-$k_0$ scan ($R_{\mathrm{win}}=3.0$)},
+  xmode=log, ymode=log,
+  xlabel={wavenumber $k_0$},
+  ylabel={directional $\mathrm{CV}[Z_B^{\mathrm{wave}}]$ [\%]},
+  xtick={0.35,0.55,1.0,1.5,2.0}, xticklabels={0.35,0.55,1.0,1.5,2.0},
+  xmin=0.30, xmax=2.30, ymin=0.07, ymax=10.0,
+  legend pos=south west,
+]
+\addplot[color=cZ3, mark=square*, mark size=2.3pt, thick, dashed] coordinates {
+  (0.35,1.349) (0.55,1.073) (0.75,1.141) (1.00,1.253) (1.50,1.251) (2.00,0.564) };
+\addlegendentry{$\mathbb{Z}^3$ (slope $-0.31$)}
+\addplot[color=cE8, mark=*, mark size=2.3pt, thick] coordinates {
+  (0.35,4.541) (0.55,1.687) (0.75,0.771) (1.00,0.283) (1.50,0.132) (2.00,0.373) };
+\addlegendentry{$D_6 \rightarrow H_3$ (slope $-1.78$)}
+\draw[<->, thick, cGr] (axis cs:1.50,0.16) -- (axis cs:1.50,1.05)
+  node[midway, left, font=\tiny, fill=white, inner sep=1pt] {$9.5\times$};
+
+\nextgroupplot[
+  title={(b) 8-center shell avg.~($R_{\mathrm{int}}=5.2$)},
+  xmode=log, ymode=log,
+  xlabel={averaged off-origin centers $m$},
+  ylabel={directional $\mathrm{CV}[\overline{Z}_B^{(m)}]$ [\%]},
+  xtick={1,2,4,8}, xticklabels={1,2,4,8},
+  xmin=0.85, xmax=9.8, ymin=8e-3, ymax=0.28,
+  legend pos=south west,
+]
+\addplot[color=cZ3, mark=square*, mark size=2.3pt, thick, dashed] coordinates {
+  (1,0.1399) (2,0.1407) (4,0.1412) (8,0.1418) };
+\addlegendentry{$\mathbb{Z}^3$ (frozen $\mathbf{q}=0$ $\ell=4$)}
+\addplot[color=cE8, mark=*, mark size=2.3pt, thick] coordinates {
+  (1,0.1439) (2,0.1105) (4,0.0510) (8,0.0129) };
+\addlegendentry{$D_6 \rightarrow H_3$ ($11.2\times \propto m^{-1.16}$)}
+\addplot[color=black!50, dotted, thick, domain=1:8] {0.1439 * x^(-0.5)};
+\addlegendentry{independent $m^{-1/2}$ ref.}
+\draw[<->, thick, cGr] (axis cs:8,0.015) -- (axis cs:8,0.125)
+  node[midway, left, font=\tiny, fill=white, inner sep=1pt] {$11.0\times$};
+\end{groupplot}
+\end{tikzpicture}
+\end{document}

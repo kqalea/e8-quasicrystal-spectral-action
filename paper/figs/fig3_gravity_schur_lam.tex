@@ -1,0 +1,65 @@
+\documentclass[border={6pt 6pt 8pt 6pt}]{standalone}
+\usepackage{amsmath,amssymb}
+\usepackage{pgfplots}
+\usepgfplotslibrary{groupplots}
+\pgfplotsset{compat=1.18}
+\definecolor{cE8}{RGB}{20,90,160}
+\definecolor{cZ3}{RGB}{190,60,40}
+\definecolor{cGr}{RGB}{30,130,80}
+\begin{document}
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=2 by 1, horizontal sep=2.1cm},
+  width=7.2cm, height=5.8cm,
+  tick label style={font=\scriptsize}, label style={font=\small},
+  title style={font=\small},
+  legend style={font=\tiny, draw=gray!40, fill=white, fill opacity=0.94,
+                text opacity=1, cells={anchor=west}},
+  grid=major, grid style={gray!20},
+]
+\nextgroupplot[
+  title={(a) TT stiffness $Z_{\mathrm{grav}}^{\mathrm{wave}}(k_0)$ ($\Lambda=1.20$)},
+  xlabel={wavenumber $k_0$},
+  ylabel={$Z_{\mathrm{grav}}^{\mathrm{wave}}$},
+  xmin=0.28, xmax=0.82, ymin=0.0, ymax=0.145,
+  legend pos=north east,
+]
+\addplot[color=cZ3, mark=square*, mark size=2.3pt, thick, dashed,
+  error bars/.cd, y dir=both, y explicit] coordinates {
+  (0.35,0.08609) +- (0,0.0441)
+  (0.55,0.04092) +- (0,0.0116)
+  (0.75,0.02410) +- (0,0.0038) };
+\addlegendentry{$\mathbb{Z}^3$ ($E_g \oplus T_{2g}$ pole)}
+\addplot[color=cE8, mark=*, mark size=2.3pt, thick] coordinates {
+  (0.35,0.009153) (0.55,0.009073) (0.75,0.009048) };
+\addlegendentry{$D_6$ ($H_g(\mathbf{5})$, $W_2$: CV $1.0\text{--}1.6\%$)}
+\addplot[only marks, mark=triangle*, mark size=2.7pt, color=cGr] coordinates {
+  (0.35,0.009497) (0.55,0.009497) (0.75,0.009498) };
+\addlegendentry{$D_6$ ($W_4$ $C^3$: flat $0.008\%$)}
+\addplot[color=black!65, dotted, thick, domain=0.28:0.82] {0.01796};
+\addlegendentry{Inf.-vol.~cont.~$\Lambda/(12\pi^{3/2})$}
+
+\nextgroupplot[
+  title={(b) Scale scan ($W_4$, $R_{\mathrm{win}}=3.80$, $k_0=0.55$)},
+  xlabel={spectral cutoff $\Lambda$},
+  ylabel={$Z_{\mathrm{grav}}^{\mathrm{wave}}(\Lambda)$},
+  xmin=0.62, xmax=2.12, ymin=-0.010, ymax=0.036,
+  legend pos=north west,
+]
+\addplot[color=cE8, mark=*, mark size=2.3pt, thick] coordinates {
+  (0.70,-0.004688) (0.90,0.000201) (1.00,0.003087)
+  (1.20,0.009497) (1.50,0.018019) (2.00,0.023284) };
+\addlegendentry{$D_6 \rightarrow H_3$ ($r_W=1.0$)}
+\addplot[color=black!65, dotted, thick, domain=0.65:2.05] {0.014966 * x};
+\addlegendentry{1-flavor $\Lambda/(12\pi^{3/2})$}
+\addplot[color=cZ3, mark=square*, mark size=2.0pt, thick, dashed] coordinates {
+  (0.70,-0.007443) (0.90,-0.005830) (1.00,-0.004541)
+  (1.20,-0.000851) (1.50,0.005626) (2.00,0.011917) };
+\addlegendentry{$\mathbb{Z}^3$ (1 dir)}
+\node[font=\tiny, anchor=south east, align=right, color=cE8] at (axis cs:2.06,0.016)
+  {$0.80\times \rightarrow 0.78\times$ cont.};
+\node[font=\tiny, anchor=south east, align=right, color=cGr] at (axis cs:2.06,-0.009)
+  {$|S''_0|$ crossover slopes:\\$4.33 \rightarrow 3.55 \rightarrow 2.38$};
+\end{groupplot}
+\end{tikzpicture}
+\end{document}

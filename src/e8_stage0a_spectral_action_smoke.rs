@@ -61,6 +61,21 @@ const R_BOX: f64 = 7.5;          // ball radius of the ambient point set
 const W_PERP: f64 = 0.80;        // canonical E8 -> H3 perpendicular width (D6)
 const R_INT: f64 = 4.50;         // interior radius = radius of the 4V x 4V operator
 const M0: f64 = 0.05;            // Dirac mass
+static M0_BITS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+static M0_SET: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+#[inline]
+fn m0v() -> f64 {
+    if M0_SET.load(std::sync::atomic::Ordering::Relaxed) {
+        f64::from_bits(M0_BITS.load(std::sync::atomic::Ordering::Relaxed))
+    } else { M0 }
+}
+
+#[inline]
+fn set_m0(x: f64) {
+    M0_BITS.store(x.to_bits(), std::sync::atomic::Ordering::Relaxed);
+    M0_SET.store(true, std::sync::atomic::Ordering::Relaxed);
+}
 const RW: f64 = 1.0;             // Wilson parameter
 const R_WIN: f64 = 3.80;         // radial window radius of the background field
 const LAM_MAIN: f64 = 1.20;      // main spectral scale
@@ -578,7 +593,7 @@ fn assemble_h(dec: &DecComplex, phases: Option<&[f64]>) -> Vec<Cpx> {
     let n = 4 * dec.pos.len();
     let mut h = vec![Cpx::zero(); n * n];
     for u in 0..dec.pos.len() {
-        let diag = M0 + 0.5 * RW * dec.diag_sum[u] / dec.vol[u];
+        let diag = m0v() + 0.5 * RW * dec.diag_sum[u] / dec.vol[u];
         for i in 0..4 {
             h[(4 * u + i) * n + (4 * u + i)] = Cpx::new(if i < 2 { diag } else { -diag }, 0.0);
         }
@@ -738,7 +753,7 @@ fn torus_dense(n: usize, phases: Option<&[f64]>) -> Vec<Cpx> {
     let dim = 4 * ns;
     let mut h = vec![Cpx::zero(); dim * dim];
     let idx = |x: usize, y: usize, z: usize| (x * n + y) * n + z;
-    let diag = M0 + 3.0 * RW; // (1/2) r_W * (6 / 1) = 3 r_W
+    let diag = m0v() + 3.0 * RW; // (1/2) r_W * (6 / 1) = 3 r_W
     for s in 0..ns {
         for i in 0..4 {
             h[(4 * s + i) * dim + (4 * s + i)] = Cpx::new(if i < 2 { diag } else { -diag }, 0.0);
@@ -808,7 +823,7 @@ fn torus_plane_wave_residual(n: usize) -> f64 {
         }
     }
     // analytic Bloch matrix applied to u
-    let mut mfac = M0;
+    let mut mfac = m0v();
     for j in 0..3 {
         mfac += RW * (1.0 - k[j].cos());
     }
@@ -1576,7 +1591,74 @@ fn run_off_origin_highk() {
     println!("\n[offk] complete, {:.2}s", t_all.elapsed().as_secs_f64());
 }
 
+fn r2_sector_values(dec: &DecComplex, ev: &[f64], vec: &[Cpx], dir: Vec3, k0: f64) -> (f64, f64) {
+    let act = active_rows(dec);
+    let lam = [1.2_f64];
+    let z = scan_zym_win(dec, ev, vec, &[dir], k0, &lam, &act, 8, Vec3::zero(), R_WIN);
+    let bg = window_background_win(dec, ev, vec, &act, &lam, Vec3::zero(), R_WIN);
+    let nb = n_b_win(dec, k0, Vec3::zero(), R_WIN);
+    let zb = z[0][0] - bg[0] / nb;
+    let zeros = vec![0.0_f64; dec.pos.len()];
+    let mut pr = vec![0.0_f64; dec.pos.len()];
+    let mut pi = vec![0.0_f64; dec.pos.len()];
+    for (u, p) in dec.pos.iter().enumerate() {
+        let r = p.norm();
+        if r >= R_WIN { continue; }
+        let w = (PI * r / (2.0 * R_WIN)).cos().powi(2);
+        let ph = dir.scale(k0).dot(*p);
+        pr[u] = w * ph.cos();
+        pi[u] = w * ph.sin();
+    }
+    let (b, bgm) = electric_matrices(dec, vec, &pr, &pi);
+    let n = 4 * dec.pos.len();
+    let s_e = electric_s2(&b, &bgm, ev, n, 1.2);
+    let phi0: Vec<f64> = dec.pos.iter().map(|p| {
+        let r = p.norm();
+        if r >= R_WIN { 0.0 } else { (PI * r / (2.0 * R_WIN)).cos().powi(2) }
+    }).collect();
+    let (b0, bg0) = electric_matrices(dec, vec, &phi0, &zeros);
+    let se0 = electric_s2(&b0, &bg0, ev, n, 1.2);
+    let ze = (s_e - se0) / nb;
+    (zb, ze)
+}
+
+fn run_r2() {
+    let t_all = Instant::now();
+    println!("=========================================================================");
+    println!("Paper 5 v2.1 R2 follow-up: R_int = 5.2 density-aligned two-point comparison");
+    println!("  and the m0 sensitivity scan (stage0a: Z_B, Z_E (W2 window), Lambda = 1.20)");
+    println!("=========================================================================\n");
+    let dir = Vec3::new(0.37, 0.61, 0.70).unit();
+    let k0 = 0.55_f64;
+    let dec_e = build_dec_complex(generate_e8_h3_points(8.2, W_PERP), 5.2, "E8/H3 R=5.2");
+    let dec_z = build_dec_complex(generate_cubic_points(8.2), 5.2, "Z3 R=5.2");
+    println!("[r2] R_int = 5.2: E8 V_int = {}, Z3 V_int = {}", dec_e.pos.len(), dec_z.pos.len());
+    let h0e = assemble_h(&dec_e, None);
+    let (eve, vece) = hermitian_eigen(&h0e, 4 * dec_e.pos.len());
+    let h0z = assemble_h(&dec_z, None);
+    let (evz, vecz) = hermitian_eigen(&h0z, 4 * dec_z.pos.len());
+    for (tag, dec, ev, vec) in [("E8", &dec_e, &eve, &vece), ("Z3", &dec_z, &evz, &vecz)] {
+        let (zb, ze) = r2_sector_values(dec, ev, vec, dir, k0);
+        println!("[r2] {} R_int=5.2: Z_B = {:+.6e}, Z_E = {:+.6e}, c_EM^2 = {:.6}", tag, zb, ze, zb / ze);
+    }
+    // m0 scan on the baseline cavity
+    let dec = build_dec_complex(generate_e8_h3_points(R_BOX, W_PERP), R_INT, "E8/H3");
+    for &m0 in &[0.0_f64, 0.05, 0.20] {
+        set_m0(m0);
+        let h0 = assemble_h(&dec, None);
+        let (ev, vec) = hermitian_eigen(&h0, 4 * dec.pos.len());
+        let (zb, ze) = r2_sector_values(&dec, &ev, &vec, dir, k0);
+        println!("[r2] m0 = {:.2}: Z_B = {:+.6e}, Z_E = {:+.6e}, c_EM^2 = {:.6}", m0, zb, ze, zb / ze);
+    }
+    set_m0(0.05);
+    println!("\n[r2] complete, {:.2}s", t_all.elapsed().as_secs_f64());
+}
+
 fn main() {
+    if std::env::args().any(|a| a == "--r2") {
+        run_r2();
+        return;
+    }
     if std::env::args().any(|a| a == "--off-origin-highk") {
         run_off_origin_highk();
         return;
@@ -2254,7 +2336,7 @@ fn torus_analytic_spectrum(n: usize) -> Vec<f64> {
                     2.0 * PI * my as f64 / n as f64,
                     2.0 * PI * mz as f64 / n as f64,
                 ];
-                let mut mfac = M0;
+                let mut mfac = m0v();
                 let mut s2 = 0.0_f64;
                 for j in 0..3 {
                     mfac += RW * (1.0 - k[j].cos());

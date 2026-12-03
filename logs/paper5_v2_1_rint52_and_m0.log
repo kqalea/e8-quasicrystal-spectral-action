@@ -1,0 +1,37 @@
+=========================================================================
+Paper 5 v2.1 R2 follow-up (paper5_v2_1_rint52_and_m0.log)
+  Part A: R_int = 5.2 density-aligned two-point comparison (D6 V=645 / Z3 V=619)
+  Part B: m0 sensitivity scan at the baseline R_int = 4.5 (D6)
+  stage0a uses the W2 window for Z_B/Z_E (matching the published reference values);
+  stage0b uses W_4 at R_win = 3.80 for Z_grav.  Lambda = 1.20, k0 = 0.55, single dir.
+=========================================================================
+
+## stage0a (Z_B, Z_E, c_EM^2)
+=========================================================================
+Paper 5 v2.1 R2 follow-up: R_int = 5.2 density-aligned two-point comparison
+  and the m0 sensitivity scan (stage0a: Z_B, Z_E (W2 window), Lambda = 1.20)
+=========================================================================
+
+[r2] R_int = 5.2: E8 V_int = 645, Z3 V_int = 619
+[r2] E8 R_int=5.2: Z_B = +3.946010e-2, Z_E = +2.256674e-2, c_EM^2 = 1.748596
+[r2] Z3 R_int=5.2: Z_B = +3.650707e-2, Z_E = +2.079398e-2, c_EM^2 = 1.755655
+[r2] m0 = 0.00: Z_B = +4.294343e-2, Z_E = +2.490668e-2, c_EM^2 = 1.724173
+[r2] m0 = 0.05: Z_B = +3.936599e-2, Z_E = +2.262517e-2, c_EM^2 = 1.739921
+[r2] m0 = 0.20: Z_B = +2.936220e-2, Z_E = +1.655832e-2, c_EM^2 = 1.773260
+
+[r2] complete, 545.70s
+
+## stage0b (Z_grav, S''_0)
+=========================================================================
+Paper 5 v2.1 R2 follow-up: R_int = 5.2 gravity comparison and m0 sensitivity
+  W_4, R_win = 3.80, Lambda = 1.20, k0 = 0.55, single generic direction
+=========================================================================
+
+[r2b] R_int = 5.2: E8 V_int = 645, Z3 V_int = 619
+[r2b] E8 R_int=5.2: Z_grav = +9.585340e-3, Z_grav/cont = 0.533744, S''_0 = -2.028858e-1, N_h = 6.470757e-1
+[r2b] Z3 R_int=5.2: Z_grav = +4.329539e-2, Z_grav/cont = 2.410831, S''_0 = -1.732018e-1, N_h = 6.394910e-1
+[r2b] m0 = 0.00: Z_grav = +1.154562e-2, S''_0 = -2.212641e-1, N_h = 6.470757e-1
+[r2b] m0 = 0.05: Z_grav = +9.496865e-3, S''_0 = -2.080048e-1, N_h = 6.470757e-1
+[r2b] m0 = 0.20: Z_grav = +4.178728e-3, S''_0 = -1.712477e-1, N_h = 6.470757e-1
+
+[r2b] complete, 402.23s

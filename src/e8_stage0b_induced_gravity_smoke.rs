@@ -35,6 +35,21 @@ const R_BOX: f64 = 7.5;
 const W_PERP: f64 = 0.80;
 const R_INT: f64 = 4.50;
 const M0: f64 = 0.05;
+static M0_BITS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+static M0_SET: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+#[inline]
+fn m0v() -> f64 {
+    if M0_SET.load(std::sync::atomic::Ordering::Relaxed) {
+        f64::from_bits(M0_BITS.load(std::sync::atomic::Ordering::Relaxed))
+    } else { M0 }
+}
+
+#[inline]
+fn set_m0(x: f64) {
+    M0_BITS.store(x.to_bits(), std::sync::atomic::Ordering::Relaxed);
+    M0_SET.store(true, std::sync::atomic::Ordering::Relaxed);
+}
 const RW: f64 = 1.0;
 static RWR_BITS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 
@@ -589,7 +604,7 @@ fn assemble_h(dec: &DecComplex, phases: Option<&[f64]>) -> Vec<Cpx> {
     let n = 4 * dec.pos.len();
     let mut h = vec![Cpx::zero(); n * n];
     for u in 0..dec.pos.len() {
-        let diag = M0 + 0.5 * rwl() * dec.diag_sum[u] / dec.vol[u];
+        let diag = m0v() + 0.5 * rwl() * dec.diag_sum[u] / dec.vol[u];
         for i in 0..4 {
             h[(4 * u + i) * n + (4 * u + i)] = Cpx::new(if i < 2 { diag } else { -diag }, 0.0);
         }
@@ -1559,7 +1574,7 @@ fn assemble_h_from_frames(dec: &DecComplex, frames: &[FrameAt], u2: &[[[Cpx; 2];
     }
     // diagonal (mass + flat Wilson diagonal)
     for u in 0..nv {
-        let d = M0 + 0.5 * rwl() * dec.diag_sum[u] / vt[u];
+        let d = m0v() + 0.5 * rwl() * dec.diag_sum[u] / vt[u];
         for a in 0..4 {
             h[(4 * u + a) * n + (4 * u + a)] = Cpx::new(if a < 2 { d } else { -d }, 0.0);
         }
@@ -1912,6 +1927,58 @@ fn run_off_origin_grav() {
     println!("\n[offgrav] complete, {:.2}s", t_all.elapsed().as_secs_f64());
 }
 
+fn run_r2b() {
+    let t_all = Instant::now();
+    println!("=========================================================================");
+    println!("Paper 5 v2.1 R2 follow-up: R_int = 5.2 gravity comparison and m0 sensitivity");
+    println!("  W_4, R_win = 3.80, Lambda = 1.20, k0 = 0.55, single generic direction");
+    println!("=========================================================================\n");
+    let dir = Vec3::new(0.37, 0.61, 0.70).unit();
+    let lam = 1.20_f64;
+    let k0 = 0.55_f64;
+    let cont = 1.79587e-2_f64;
+    set_rw(3.80);
+    let axes = [Vec3::new(1.0, 0.0, 0.0), Vec3::new(0.0, 1.0, 0.0), Vec3::new(0.0, 0.0, 1.0)];
+    let zg_of = |dec: &DecComplex, ev: &[f64], vec: &[Cpx], h0: &[Cpx]| -> (f64, f64, f64) {
+        let mut bg = 0.0_f64;
+        for &ax in &axes {
+            let (e1, e2) = tt_tensors(ax);
+            for e in [e1, e2] { bg += s2_tt_w4(dec, ev, vec, h0, Vec3::zero(), e, lam); }
+        }
+        bg /= 6.0;
+        let k = dir.scale(k0);
+        let (ep, ex) = tt_tensors(dir);
+        let s_tt = 0.5 * (s2_tt_w4(dec, ev, vec, h0, k, ep, lam) + s2_tt_w4(dec, ev, vec, h0, k, ex, lam));
+        let nh = n_h_w4(dec, k0);
+        ((s_tt - bg) / nh, bg, nh)
+    };
+    let dec_e = build_dec_complex(generate_e8_h3_points(8.2, W_PERP), 5.2, "E8/H3 R=5.2");
+    let dec_z = build_dec_complex(generate_cubic_points(8.2), 5.2, "Z3 R=5.2");
+    println!("[r2b] R_int = 5.2: E8 V_int = {}, Z3 V_int = {}", dec_e.pos.len(), dec_z.pos.len());
+    let h0e = assemble_h(&dec_e, None);
+    let (eve, vece) = hermitian_eigen(&h0e, 4 * dec_e.pos.len());
+    let h0z = assemble_h(&dec_z, None);
+    let (evz, vecz) = hermitian_eigen(&h0z, 4 * dec_z.pos.len());
+    for (tag, dec, ev, vec, h0) in [
+        ("E8", &dec_e, &eve, &vece, &h0e),
+        ("Z3", &dec_z, &evz, &vecz, &h0z),
+    ] {
+        let (zg, bg, nh) = zg_of(dec, ev, vec, h0);
+        println!("[r2b] {} R_int=5.2: Z_grav = {:+.6e}, Z_grav/cont = {:.6}, S''_0 = {:+.6e}, N_h = {:.6e}",
+                 tag, zg, zg / cont, bg, nh);
+    }
+    let dec = build_dec_complex(generate_e8_h3_points(R_BOX, W_PERP), R_INT, "E8/H3");
+    for &m0 in &[0.0_f64, 0.05, 0.20] {
+        set_m0(m0);
+        let h0 = assemble_h(&dec, None);
+        let (ev, vec) = hermitian_eigen(&h0, 4 * dec.pos.len());
+        let (zg, bg, nh) = zg_of(&dec, &ev, &vec, &h0);
+        println!("[r2b] m0 = {:.2}: Z_grav = {:+.6e}, S''_0 = {:+.6e}, N_h = {:.6e}", m0, zg, bg, nh);
+    }
+    set_m0(0.05);
+    println!("\n[r2b] complete, {:.2}s", t_all.elapsed().as_secs_f64());
+}
+
 fn run_v2_diag() {
     let t_all = Instant::now();
     println!("=========================================================================");
@@ -1971,6 +2038,10 @@ fn run_v2_diag() {
 }
 
 fn main() {
+    if std::env::args().any(|a| a == "--r2") {
+        run_r2b();
+        return;
+    }
     if std::env::args().any(|a| a == "--off-origin-grav") {
         run_off_origin_grav();
         return;

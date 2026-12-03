@@ -1278,7 +1278,13 @@ fn gauss_legendre(n: usize) -> (Vec<f64>, Vec<f64>) {
     for i in 0..n { z[i * n + i] = Cpx::new(1.0, 0.0); }
     tqli(&mut d, &mut e, n, &mut z, n);
     let mut w = vec![0.0_f64; n];
-    for i in 0..n { w[i] = 2.0 * z[i].norm2(); }
+    for i in 0..n { w[i] = 2.0 * z[i * n].norm2(); }
+    // moment checks: sum w = 2, sum w x^2 = 2/3
+    let sw: f64 = w.iter().sum();
+    let sw2: f64 = w.iter().zip(d.iter()).map(|(wi, xi)| wi * xi * xi).sum();
+    println!("[GL] n = {}, sum w = {:.16}, sum w x^2 = {:.16}", n, sw, sw2);
+    assert!((sw - 2.0).abs() < 1e-12, "GL weights do not sum to 2: {:.3e}", sw - 2.0);
+    assert!((sw2 - 2.0 / 3.0).abs() < 1e-12, "GL second moment wrong: {:.3e}", sw2 - 2.0 / 3.0);
     (d, w)
 }
 
@@ -1433,9 +1439,10 @@ fn run_electric_audit() {
         }
         let (bc, bgc) = electric_matrices(&small, &vecs_s, &phi, &zeros);
         let (bs, bgs) = electric_matrices(&small, &vecs_s, &zeros, &asin);
+        let (bp, bgp) = electric_matrices(&small, &vecs_s, &phi, &asin);
         let q_cos = electric_s2(&bc, &bgc, &evs, ns, lam);
         let q_sin = electric_s2(&bs, &bgs, &evs, ns, lam);
-        let q_pack = electric_s2(&b, &bg, &evs, ns, lam);
+        let q_pack = electric_s2(&bp, &bgp, &evs, ns, lam);
         println!("[G10c] packing check: Q(cos)+Q(sin) = {:+.8e}, Q(cos+i sin) = {:+.8e}, rel = {:.3e}",
                  q_cos + q_sin, q_pack, ((q_cos + q_sin) - q_pack).abs() / (q_cos.abs() + q_sin.abs()).max(1e-300));
     }

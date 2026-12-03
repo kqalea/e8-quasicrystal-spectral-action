@@ -37,6 +37,16 @@ const R_INT: f64 = 4.50;
 const M0: f64 = 0.05;
 const RW: f64 = 1.0;
 const R_WIN: f64 = 3.80;
+static RWIN_BITS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+#[inline]
+fn rw() -> f64 {
+    let b = RWIN_BITS.load(std::sync::atomic::Ordering::Relaxed);
+    if b == 0 { R_WIN } else { f64::from_bits(b) }
+}
+
+#[inline]
+fn set_rw(x: f64) { RWIN_BITS.store(x.to_bits(), std::sync::atomic::Ordering::Relaxed); }
 const LAM_MAIN: f64 = 1.20;
 const K0_SET: [f64; 3] = [0.35, 0.55, 0.75];
 const ETA: f64 = 1e-3;
@@ -851,16 +861,39 @@ fn f_prime(x: f64, lam: f64) -> f64 {
     (-2.0 * x * inv) * (-x * x * inv).exp()
 }
 
-#[inline]
-fn f_second(x: f64, lam: f64) -> f64 {
-    let inv = 1.0 / (lam * lam);
-    (4.0 * x * x * inv * inv - 2.0 * inv) * (-x * x * inv).exp()
-}
-
 /// Spectral function value F(lam) = exp(-lam^2/Lam^2).
 #[inline]
 fn f_val(x: f64, lam: f64) -> f64 {
     (-x * x / (lam * lam)).exp()
+}
+
+#[inline]
+fn hermite_poly(k: usize, u: f64) -> f64 {
+    match k {
+        2 => 4.0 * u * u - 2.0,
+        4 => (16.0 * u * u - 48.0) * u * u + 12.0,
+        6 => ((64.0 * u * u - 480.0) * u * u + 720.0) * u * u - 120.0,
+        _ => unreachable!("only even orders 2, 4, 6 are used"),
+    }
+}
+
+#[inline]
+fn f_deriv(k: usize, x: f64, lam: f64) -> f64 {
+    let u = x / lam;
+    let sign = if k % 2 == 0 { 1.0 } else { -1.0 };
+    sign * hermite_poly(k, u) / lam.powi(k as i32) * (-u * u).exp()
+}
+
+#[inline]
+fn g_divided(a: f64, b: f64, lam: f64) -> f64 {
+    let d = a - b;
+    if d.abs() <= 1e-4 {
+        let c = 0.5 * (a + b);
+        let h2 = 0.25 * d * d;
+        f_deriv(2, c, lam) + h2 / 6.0 * f_deriv(4, c, lam) + h2 * h2 / 120.0 * f_deriv(6, c, lam)
+    } else {
+        (f_prime(a, lam) - f_prime(b, lam)) / d
+    }
 }
 fn transverse_basis(khat: Vec3) -> (Vec3, Vec3) {
     let refv = if khat.x.abs() < 0.9 { Vec3::new(1.0, 0.0, 0.0) } else { Vec3::new(0.0, 1.0, 0.0) };
@@ -969,6 +1002,8 @@ struct FrameAt {
     e_inv: [[f64; 3]; 3],    // e_a{}^i = (g^{-1/2})_{ai}
     sqrt_g: f64,
     delta_ij: [[f64; 3]; 3], // sqrt(g) g^{ij} - delta^{ij}
+    delta_e_inv: [[f64; 3]; 3], // e^{-1} - I, from mu without cancellation
+    delta_g: [[f64; 3]; 3],     // g - I
 }
 
 fn frame_from_delta_g(dg: [[f64; 3]; 3]) -> FrameAt {
@@ -1001,7 +1036,21 @@ fn frame_from_delta_g(dg: [[f64; 3]; 3]) -> FrameAt {
             dij[i][j] = sqrt_g * g_inv[i][j] - if i == j { 1.0 } else { 0.0 };
         }
     }
-    FrameAt { e_low, e_inv, sqrt_g, delta_ij: dij }
+    // delta_e_inv = Q diag(1/sqrt(1+mu) - 1) Q^T, with
+    //   1/sqrt(1+mu) - 1 = -mu / (sqrt(1+mu) (1 + sqrt(1+mu)))
+    let mut delta_e_inv = [[0.0_f64; 3]; 3];
+    for i in 0..3 {
+        for j in 0..3 {
+            let mut s = 0.0_f64;
+            for c in 0..3 {
+                let ev = (1.0 + mu[c]).max(1e-30);
+                let f = -mu[c] / (ev.sqrt() * (1.0 + ev.sqrt()));
+                s += q[i][c] * f * q[j][c];
+            }
+            delta_e_inv[i][j] = s;
+        }
+    }
+    FrameAt { e_low, e_inv, sqrt_g, delta_ij: dij, delta_e_inv, delta_g: dg }
 }
 
 /// Metric family: returns g(x) - I_3 (strictly zero for r >= R_WIN).
@@ -1024,7 +1073,7 @@ fn diff_j1_comp(x: Vec3, k: Vec3) -> [[f64; 3]; 3] {
     // xi = W(r) khat cos(k.x) / k0  ->  J1[k][i] = d_i xi^k
     let r = x.norm();
     let k0 = k.norm();
-    let (w, wp, _) = w_derivs(r, R_WIN);
+    let (w, wp, _) = w_derivs(r, rw());
     let kx = k.dot(x);
     let c = kx.cos();
     let s = kx.sin();
@@ -1044,7 +1093,7 @@ fn diff_j1_div0(x: Vec3, k: Vec3) -> [[f64; 3]; 3] {
     // xi = curl( W(r) epshat cos(k.x) ) / k0 ; epshat = transverse_basis(k).0
     let r = x.norm();
     let k0 = k.norm();
-    let (w, wp, wpp) = w_derivs(r, R_WIN);
+    let (w, wp, wpp) = w_derivs(r, rw());
     let kx = k.dot(x);
     let c = kx.cos();
     let s = kx.sin();
@@ -1100,7 +1149,7 @@ impl Fam {
         match *self {
             Fam::Tt { k, e, eps, phase } => {
                 let r = x.norm();
-                let (w, _, _) = w_derivs(r, R_WIN);
+                let (w, _, _) = w_derivs(r, rw());
                 let kx = k.dot(x);
                 let trig = if phase == 0 { kx.cos() } else { kx.sin() };
                 let amp = eps * w * trig;
@@ -1125,7 +1174,7 @@ impl Fam {
             Fam::DiffCompW4 { k, eps } => diff_delta(&diff_j1_comp_w4(x, k), eps),
             Fam::TtW4 { k, e, eps, phase } => {
                 let r = x.norm();
-                let (w, _, _) = w4_derivs(r, R_WIN);
+                let (w, _, _) = w4_derivs(r, rw());
                 let kx = k.dot(x);
                 let trig = if phase == 0 { kx.cos() } else { kx.sin() };
                 let amp = eps * w * trig;
@@ -1163,18 +1212,6 @@ fn diff_delta(j1: &[[f64; 3]; 3], eps: f64) -> [[f64; 3]; 3] {
 }
 
 /// Metric and inverse metric from a frame.
-fn frame_g(f: &FrameAt) -> [[f64; 3]; 3] {
-    let mut g = [[0.0_f64; 3]; 3];
-    for i in 0..3 {
-        for j in 0..3 {
-            let mut s = 0.0;
-            for a in 0..3 { s += f.e_low[a][i] * f.e_low[a][j]; }
-            g[i][j] = s;
-        }
-    }
-    g
-}
-
 fn frame_ginv(f: &FrameAt) -> [[f64; 3]; 3] {
     let mut gi = [[0.0_f64; 3]; 3];
     for i in 0..3 {
@@ -1190,28 +1227,41 @@ fn frame_ginv(f: &FrameAt) -> [[f64; 3]; 3] {
 /// Levi-Civita spin connection rotation vector at xm along the edge dx,
 /// from the vielbein postulate: omega_i{}^a{}_c = e^a{}_j d_i (e^{-1})^j{}_c
 /// + Gamma^k_{ij} e^a{}_k (e^{-1})^j{}_c, with Gamma the Christoffel symbol of g.
+/// 4-point Richardson derivatives of the non-cancelling deltas:
+///   df = (4 D(h) - D(2h))/3,  D(h) = (f(x+h) - f(x-h))/(2h),  h = 1e-4.
+fn frame_derivs<F: Fn(Vec3) -> FrameAt>(frame_of: &F, xm: Vec3)
+    -> ([[[f64; 3]; 3]; 3], [[[f64; 3]; 3]; 3]) {
+    const H1: f64 = 1.0e-4;
+    let mut dei = [[[0.0_f64; 3]; 3]; 3];
+    let mut dg = [[[0.0_f64; 3]; 3]; 3];
+    for i in 0..3 {
+        let mut pts = [xm, xm, xm, xm];
+        for (k, sft) in [-2.0_f64, -1.0, 1.0, 2.0].iter().enumerate() {
+            match i {
+                0 => pts[k].x += sft * H1,
+                1 => pts[k].y += sft * H1,
+                _ => pts[k].z += sft * H1,
+            }
+        }
+        let f = [frame_of(pts[0]), frame_of(pts[1]), frame_of(pts[2]), frame_of(pts[3])];
+        for j in 0..3 {
+            for c in 0..3 {
+                let d1 = (f[2].delta_e_inv[j][c] - f[1].delta_e_inv[j][c]) / (2.0 * H1);
+                let d2 = (f[3].delta_e_inv[j][c] - f[0].delta_e_inv[j][c]) / (4.0 * H1);
+                dei[i][j][c] = (4.0 * d1 - d2) / 3.0;
+                let g1 = (f[2].delta_g[j][c] - f[1].delta_g[j][c]) / (2.0 * H1);
+                let g2 = (f[3].delta_g[j][c] - f[0].delta_g[j][c]) / (4.0 * H1);
+                dg[i][j][c] = (4.0 * g1 - g2) / 3.0;
+            }
+        }
+    }
+    (dei, dg)
+}
+
 fn spin_w<F: Fn(Vec3) -> FrameAt>(frame_of: &F, xm: Vec3, dx: Vec3) -> [f64; 3] {
     let f0 = frame_of(xm);
     let gi = frame_ginv(&f0);
-    let mut dei = [[[0.0_f64; 3]; 3]; 3]; // dei[i][j][c] = d_i (e^{-1})^j{}_c
-    let mut dg = [[[0.0_f64; 3]; 3]; 3];  // dg[i][k][l] = d_i g_{kl}
-    for i in 0..3 {
-        let mut xp = xm;
-        let mut xq = xm;
-        match i {
-            0 => { xp.x += H_FD; xq.x -= H_FD; }
-            1 => { xp.y += H_FD; xq.y -= H_FD; }
-            _ => { xp.z += H_FD; xq.z -= H_FD; }
-        }
-        let fp = frame_of(xp);
-        let fq = frame_of(xq);
-        let gp = frame_g(&fp);
-        let gq = frame_g(&fq);
-        for j in 0..3 {
-            for c in 0..3 { dei[i][j][c] = (fp.e_inv[j][c] - fq.e_inv[j][c]) / (2.0 * H_FD); }
-            for l in 0..3 { dg[i][j][l] = (gp[j][l] - gq[j][l]) / (2.0 * H_FD); }
-        }
-    }
+    let (dei, dg) = frame_derivs(frame_of, xm);
     let mut gam = [[[0.0_f64; 3]; 3]; 3]; // gam[j][i][k] = Gamma^j_{ik}
     for i in 0..3 {
         for k in 0..3 {
@@ -1255,25 +1305,7 @@ fn spin_w<F: Fn(Vec3) -> FrameAt>(frame_of: &F, xm: Vec3, dx: Vec3) -> [f64; 3] 
 fn omega_tensor<F: Fn(Vec3) -> FrameAt>(frame_of: &F, xm: Vec3) -> [[[f64; 3]; 3]; 3] {
     let f0 = frame_of(xm);
     let gi = frame_ginv(&f0);
-    let mut dei = [[[0.0_f64; 3]; 3]; 3];
-    let mut dg = [[[0.0_f64; 3]; 3]; 3];
-    for i in 0..3 {
-        let mut xp = xm;
-        let mut xq = xm;
-        match i {
-            0 => { xp.x += H_FD; xq.x -= H_FD; }
-            1 => { xp.y += H_FD; xq.y -= H_FD; }
-            _ => { xp.z += H_FD; xq.z -= H_FD; }
-        }
-        let fp = frame_of(xp);
-        let fq = frame_of(xq);
-        let gp = frame_g(&fp);
-        let gq = frame_g(&fq);
-        for j in 0..3 {
-            for c in 0..3 { dei[i][j][c] = (fp.e_inv[j][c] - fq.e_inv[j][c]) / (2.0 * H_FD); }
-            for l in 0..3 { dg[i][j][l] = (gp[j][l] - gq[j][l]) / (2.0 * H_FD); }
-        }
-    }
+    let (dei, dg) = frame_derivs(frame_of, xm);
     let mut gam = [[[0.0_f64; 3]; 3]; 3];
     for i in 0..3 {
         for k in 0..3 {
@@ -1451,6 +1483,35 @@ fn edge_block(_dec: &DecComplex, frames: &[FrameAt], u: usize, v: usize, dx: Vec
 }
 
 /// Full covariant operator from per-vertex frames and per-edge spin rotations.
+/// 4th-order Magnus parallel transporter along the edge (u -> u + dx):
+///   K = 4 segments, two-point Gauss-Legendre per segment,
+///   w_eff = (w1 + w2)/2 - (sqrt(3)/12) w1 x w2.
+fn magnus_u2<F: Fn(Vec3) -> FrameAt>(frame_of: &F, xu: Vec3, dx: Vec3) -> [[Cpx; 2]; 2] {
+    let mut acc = [[Cpx::new(1.0, 0.0), Cpx::zero()], [Cpx::zero(), Cpx::new(1.0, 0.0)]];
+    let kseg = 4usize;
+    let dt = 1.0 / kseg as f64;
+    let g1 = 0.5 * (1.0 - 1.0 / 3.0_f64.sqrt());
+    let g2 = 0.5 * (1.0 + 1.0 / 3.0_f64.sqrt());
+    for sg in 0..kseg {
+        let t0 = sg as f64 * dt;
+        let w1 = spin_w(frame_of, xu.add(dx.scale(t0 + g1 * dt)), dx.scale(dt));
+        let w2 = spin_w(frame_of, xu.add(dx.scale(t0 + g2 * dt)), dx.scale(dt));
+        let cr = [
+            w1[1] * w2[2] - w1[2] * w2[1],
+            w1[2] * w2[0] - w1[0] * w2[2],
+            w1[0] * w2[1] - w1[1] * w2[0],
+        ];
+        let c = 3.0_f64.sqrt() / 12.0;
+        let weff = [
+            0.5 * (w1[0] + w2[0]) - c * cr[0],
+            0.5 * (w1[1] + w2[1]) - c * cr[1],
+            0.5 * (w1[2] + w2[2]) - c * cr[2],
+        ];
+        acc = u2_mul(acc, u2_from_w(weff));
+    }
+    acc
+}
+
 fn assemble_h_from_frames(dec: &DecComplex, frames: &[FrameAt], u2: &[[[Cpx; 2]; 2]]) -> Vec<Cpx> {
     let nv = dec.pos.len();
     let n = 4 * nv;
@@ -1489,7 +1550,7 @@ fn assemble_h_from_frames(dec: &DecComplex, frames: &[FrameAt], u2: &[[[Cpx; 2];
     //   (D_i psi)_u = (1/(2 V_u)) sum_v star1 (x_v-x_u)^i (U_spin(u,v) psi_v - psi_u)
     let id_u2 = [[Cpx::new(1.0, 0.0), Cpx::zero()], [Cpx::zero(), Cpx::new(1.0, 0.0)]];
     for u in 0..nv {
-        if dec.pos[u].norm() >= R_WIN { continue; }
+        if dec.pos[u].norm() >= rw() { continue; }
         let dj = frames[u].delta_ij;
         let nb = &adj[u];
         if nb.is_empty() { continue; }
@@ -1532,9 +1593,9 @@ fn assemble_h_metric(dec: &DecComplex, fam: &Fam) -> Vec<Cpx> {
     let frames: Vec<FrameAt> = (0..nv).map(|u| frame_from_delta_g(fam.delta_g(dec.pos[u]))).collect();
     let frame_of = |x: Vec3| frame_from_delta_g(fam.delta_g(x));
     let u2: Vec<[[Cpx; 2]; 2]> = dec.edges.iter().map(|&(u, v)| {
-        let xm = dec.pos[u].add(dec.pos[v]).scale(0.5);
-        let dx = dec.pos[v].sub(dec.pos[u]);
-        u2_from_w(spin_w(&frame_of, xm, dx))
+        // 4th-order Magnus path integration: K = 4 segments, two-point Gauss-Legendre
+        // per segment; w_eff = (w1 + w2)/2 - (sqrt(3)/12) w1 x w2.
+        magnus_u2(&frame_of, dec.pos[u], dec.pos[v].sub(dec.pos[u]))
     }).collect();
     assemble_h_from_frames(dec, &frames, &u2)
 }
@@ -1559,11 +1620,7 @@ fn duhamel_mats(h1: &[Cpx], h2: &[Cpx], evals: &[f64], evecs: &[Cpx], n: usize, 
             let bmq = b[m * n + q].norm2();
             if bmq == 0.0 { continue; }
             let bb = evals[q];
-            let g = if (a - bb).abs() <= 1e-10 {
-                f_second(0.5 * (a + bb), lam)
-            } else {
-                (f_prime(a, lam) - f_prime(bb, lam)) / (a - bb)
-            };
+            let g = g_divided(a, bb, lam);
             t2 += g * bmq;
         }
     }
@@ -1583,9 +1640,8 @@ fn assemble_frame_family<F: Fn(Vec3) -> FrameAt>(dec: &DecComplex, frame_of: &F,
     let nv = dec.pos.len();
     let frames: Vec<FrameAt> = (0..nv).map(|u| frame_of(dec.pos[u])).collect();
     let u2: Vec<[[Cpx; 2]; 2]> = dec.edges.iter().map(|&(u, v)| {
-        let xm = dec.pos[u].add(dec.pos[v]).scale(0.5);
         let dx = dec.pos[v].sub(dec.pos[u]);
-        let mut m = u2_from_w(spin_w(frame_of, xm, dx));
+        let mut m = magnus_u2(frame_of, dec.pos[u], dx);
         if flip { m = u2_dagger(m); }
         m
     }).collect();
@@ -1598,12 +1654,23 @@ fn transpose3(a: [[f64; 3]; 3]) -> [[f64; 3]; 3] {
     o
 }
 
+fn rotation_frame(r: [[f64; 3]; 3]) -> FrameAt {
+    let ei = transpose3(r);
+    let mut de = [[0.0_f64; 3]; 3];
+    for i in 0..3 {
+        for j in 0..3 { de[i][j] = ei[i][j] - if i == j { 1.0 } else { 0.0 }; }
+    }
+    FrameAt { e_low: r, e_inv: ei, sqrt_g: 1.0, delta_ij: [[0.0; 3]; 3], delta_e_inv: de, delta_g: [[0.0; 3]; 3] }
+}
+
 fn identity_frame() -> FrameAt {
     FrameAt {
         e_low: [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]],
         e_inv: [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]],
         sqrt_g: 1.0,
         delta_ij: [[0.0; 3]; 3],
+        delta_e_inv: [[0.0; 3]; 3],
+        delta_g: [[0.0; 3]; 3],
     }
 }
 
@@ -1639,7 +1706,69 @@ fn matrix_max_dev(a: &[Cpx], b: &[Cpx], nn: usize) -> (f64, f64) {
     (dev, scale)
 }
 
+fn run_v2_diag() {
+    let t_all = Instant::now();
+    println!("=========================================================================");
+    println!("Paper 5 v2.0 gravity diagnostic (--v2-diag)");
+    println!("  W_4 = cos^4 window, Lam = 1.20, single generic direction,");
+    println!("  R_win in {{2.8, 3.3, 3.8}} to separate the volume term from the envelope-curvature term");
+    println!("=========================================================================\n");
+    let dec = build_dec_complex(generate_e8_h3_points(R_BOX, W_PERP), R_INT, "E8/H3");
+    let n = 4 * dec.pos.len();
+    let h0 = assemble_h(&dec, None);
+    let (ev, vecs) = hermitian_eigen(&h0, n);
+    let dir = Vec3::new(0.37, 0.61, 0.70).unit();
+    let (ep, ex) = tt_tensors(dir);
+    let lam = 1.20_f64;
+    println!("[v2] n = {}, window scan", n);
+    for &rwin in &[2.8_f64, 3.3, 3.8] {
+        set_rw(rwin);
+        let mut nvol = 0.0_f64;
+        let mut gradw2 = 0.0_f64;
+        for u in 0..dec.pos.len() {
+            let (w, wp, _) = w4_derivs(dec.pos[u].norm(), rwin);
+            nvol += dec.vol[u] * w * w;
+            gradw2 += dec.vol[u] * wp * wp;
+        }
+        let s_bg_p = s2_tt_w4(&dec, &ev, &vecs, &h0, Vec3::zero(), ep, lam);
+        let s_bg_x = s2_tt_w4(&dec, &ev, &vecs, &h0, Vec3::zero(), ex, lam);
+        let s_bg = 0.5 * (s_bg_p + s_bg_x);
+        let c0 = rho0(&dec, &ev, &vecs, lam, CORE_R);
+        println!("\n[v2] R_win = {:.2}: sum V W4^2 = {:.6e}, sum V |grad W4|^2 = {:.6e}, S''_0 = {:+.6e}, S''_0/sum V W4^2 = {:+.6e}",
+                 rwin, nvol, gradw2, s_bg, s_bg / nvol.max(1e-300));
+        let mut ks: Vec<f64> = Vec::new();
+        let mut zs: Vec<f64> = Vec::new();
+        for &k0 in &[0.35_f64, 0.55, 0.75] {
+            let k = dir.scale(k0);
+            let s_tt = 0.5 * (s2_tt_w4(&dec, &ev, &vecs, &h0, k, ep, lam) + s2_tt_w4(&dec, &ev, &vecs, &h0, k, ex, lam));
+            let nh = n_h_w4(&dec, k0);
+            let zg = (s_tt - s_bg) / nh;
+            let sd = s2_diff(&dec, &ev, &vecs, &h0, |eps| Fam::DiffDiv0W4 { k, eps }, lam);
+            let vd = delta2_volume(&dec, &Fam::DiffDiv0W4 { k, eps: ETA });
+            let rd = sd - c0 * vd;
+            let eta_d = rd.abs() / (s_tt - s_bg).abs().max(1e-300);
+            println!("[v2]   k0 = {:.2}: Z_grav = {:+.6e}, resid_div0 = {:+.6e}, eta_diff = {:.4e}", k0, zg, rd, eta_d);
+            ks.push(k0 * k0);
+            zs.push(zg);
+        }
+        let m = ks.len() as f64;
+        let sx: f64 = ks.iter().sum();
+        let sy: f64 = zs.iter().sum();
+        let sxx: f64 = ks.iter().map(|x| x * x).sum();
+        let sxy: f64 = ks.iter().zip(zs.iter()).map(|(x, y)| x * y).sum();
+        let det = m * sxx - sx * sx;
+        let a = (sy * sxx - sx * sxy) / det;
+        let b = (m * sxy - sx * sy) / det;
+        println!("[v2]   k0^2 -> 0 intercept Z_grav^wave(0) = {:+.6e} (slope {:.6e})", a, b);
+    }
+    println!("\n[v2-diag] complete, {:.2}s", t_all.elapsed().as_secs_f64());
+}
+
 fn main() {
+    if std::env::args().any(|a| a == "--v2-diag") {
+        run_v2_diag();
+        return;
+    }
     let t_all = Instant::now();
     println!("=========================================================================");
     println!("Paper 5 Stage 0b [Checkpoint 1]: covariant DEC Wilson-Dirac under a 3D metric");
@@ -1713,7 +1842,7 @@ fn main() {
     let mut frames_r: Vec<FrameAt> = Vec::with_capacity(nv);
     for u in 0..nv {
         let r = rot_from_su2(su[u]);
-        frames_r.push(FrameAt { e_low: r, e_inv: transpose3(r), sqrt_g: 1.0, delta_ij: [[0.0; 3]; 3] });
+        frames_r.push(rotation_frame(r));
     }
     let u2_r: Vec<[[Cpx; 2]; 2]> = e8.edges.iter().map(|&(u, v)| u2_mul(u2_dagger(su[u]), su[v])).collect();
     let t4 = Instant::now();
@@ -1747,7 +1876,7 @@ fn main() {
     let frame_lin = |x: Vec3| -> FrameAt {
         let s = su2_exp(Vec3::new(0.0, 0.0, cvec.dot(x)));
         let r = rot_from_su2(s);
-        FrameAt { e_low: r, e_inv: transpose3(r), sqrt_g: 1.0, delta_ij: [[0.0; 3]; 3] }
+        rotation_frame(r)
     };
     let t5 = Instant::now();
     let mut dev_u = 0.0_f64;
@@ -1765,19 +1894,19 @@ fn main() {
     }
     println!("[G2b-2i] linear Abelian rotation: max |U_spin^mid - S_u^dag S_v| = {:.3e}, threshold 1e-10 ({:.2}s)",
              dev_u, t5.elapsed().as_secs_f64());
-    println!("[G2b-2i]   note: the connection is built from central differences (h = {:.1e});", H_FD);
-    println!("[G2b-2i]   the roundoff floor of (f(x+h)-f(x-h))/(2h) is about eps/(2h) = {:.1e},", 2.2e-16 / (2.0 * H_FD));
-    println!("[G2b-2i]   so 1e-10 is the attainable precision of this gate, not 1e-12");
+    println!("[G2b-2i]   note: the connection uses 4-point Richardson derivatives (h = 1.0e-4, 2e-4)");
+    println!("[G2b-2i]   of the non-cancelling deltas; the residual is the f64 cancellation floor");
+    println!("[G2b-2i]   eps/(2h) ~ 1.1e-12 of the differencing, so 1e-10 is the gate threshold");
     assert!(dev_u < 1e-10, "G2b-2(i) failed: {:.3e}", dev_u);
 
     let phi0 = |x: Vec3| -> Vec3 {
-        let (w, _, _) = w_derivs(x.norm(), R_WIN);
+        let (w, _, _) = w_derivs(x.norm(), rw());
         Vec3::new(0.3 * x.x, 0.2 * x.y, 0.25 * x.z).scale(w)
     };
     let frame_lam = |x: Vec3, lam: f64| -> FrameAt {
         let s = su2_exp(phi0(x).scale(lam));
         let r = rot_from_su2(s);
-        FrameAt { e_low: r, e_inv: transpose3(r), sqrt_g: 1.0, delta_ij: [[0.0; 3]; 3] }
+        rotation_frame(r)
     };
     let t6 = Instant::now();
     let mut s2_sign = [0.0_f64; 2];
@@ -1855,8 +1984,8 @@ fn main() {
     // ---------------- [G2b-4] packed cos+i sin equivalence ----------------
     {
         let mk = |ph: u8, eps: f64| Fam::Tt { k: k_tt, e: eplus, eps, phase: ph };
-        let (h1c, h2c) = metric_h1_h2(&small, &mk(0, ETA), &mk(0, -ETA), &h0s);
-        let (h1s, h2s) = metric_h1_h2(&small, &mk(1, ETA), &mk(1, -ETA), &h0s);
+        let (h1c, h2c) = metric_h1_h2_rich(&small, |eps| mk(0, eps), &h0s);
+        let (h1s, h2s) = metric_h1_h2_rich(&small, |eps| mk(1, eps), &h0s);
         let packed = packed_duhamel(&h1c, &h1s, &h2c, &h2s, &evs, &vecs_s, ns, LAM_MAIN);
         let sep = duhamel_mats(&h1c, &h2c, &evs, &vecs_s, ns, LAM_MAIN).2
             + duhamel_mats(&h1s, &h2s, &evs, &vecs_s, ns, LAM_MAIN).2;
@@ -1941,16 +2070,27 @@ fn tt_tensors(khat: Vec3) -> ([[f64; 3]; 3], [[f64; 3]; 3]) {
     (tt_plus(e1, e2), tt_cross(e1, e2))
 }
 
-/// H_1 = (H(+eta)-H(-eta))/(2 eta) and H_2 = (H(+eta)-2H_0+H(-eta))/eta^2.
-fn metric_h1_h2(dec: &DecComplex, fam_p: &Fam, fam_m: &Fam, h0: &[Cpx]) -> (Vec<Cpx>, Vec<Cpx>) {
-    let hp = assemble_h_metric(dec, fam_p);
-    let hm = assemble_h_metric(dec, fam_m);
-    let nn = hp.len();
+/// 4-point Richardson extraction of H_1 and H_2:
+///   D1(eta) = (H(+eta) - H(-eta))/(2 eta),  D2(eta) = (H(+eta) - 2H0 + H(-eta))/eta^2,
+///   H1 = (4 D1(eta1) - D1(eta2))/3,        H2 = (4 D2(eta1) - D2(eta2))/3,
+/// with eta1 = 1e-3, eta2 = 2e-3 (truncation O(eta^4)).
+fn metric_h1_h2_rich<F: Fn(f64) -> Fam>(dec: &DecComplex, mk: F, h0: &[Cpx]) -> (Vec<Cpx>, Vec<Cpx>) {
+    let eta1 = 1.0e-3_f64;
+    let eta2 = 2.0e-3_f64;
+    let hp1 = assemble_h_metric(dec, &mk(eta1));
+    let hm1 = assemble_h_metric(dec, &mk(-eta1));
+    let hp2 = assemble_h_metric(dec, &mk(eta2));
+    let hm2 = assemble_h_metric(dec, &mk(-eta2));
+    let nn = hp1.len();
     let mut h1 = vec![Cpx::zero(); nn];
     let mut h2 = vec![Cpx::zero(); nn];
     for i in 0..nn {
-        h1[i] = hp[i].sub(hm[i]).scale(1.0 / (2.0 * ETA));
-        h2[i] = hp[i].sub(h0[i].scale(2.0)).add(hm[i]).scale(1.0 / (ETA * ETA));
+        let d1a = hp1[i].sub(hm1[i]).scale(1.0 / (2.0 * eta1));
+        let d1b = hp2[i].sub(hm2[i]).scale(1.0 / (2.0 * eta2));
+        let d2a = hp1[i].sub(h0[i].scale(2.0)).add(hm1[i]).scale(1.0 / (eta1 * eta1));
+        let d2b = hp2[i].sub(h0[i].scale(2.0)).add(hm2[i]).scale(1.0 / (eta2 * eta2));
+        h1[i] = d1a.scale(4.0).sub(d1b).scale(1.0 / 3.0);
+        h2[i] = d2a.scale(4.0).sub(d2b).scale(1.0 / 3.0);
     }
     (h1, h2)
 }
@@ -1986,11 +2126,7 @@ fn packed_duhamel(
             let bmq = b[m * n + q].norm2();
             if bmq == 0.0 { continue; }
             let bb = evals[q];
-            let g = if (a - bb).abs() <= 1e-10 {
-                f_second(0.5 * (a + bb), lam)
-            } else {
-                (f_prime(a, lam) - f_prime(bb, lam)) / (a - bb)
-            };
+            let g = g_divided(a, bb, lam);
             t2 += g * bmq;
         }
     }
@@ -1999,14 +2135,21 @@ fn packed_duhamel(
 
 /// S''_grav summed over the cos and sin phases for one TT polarisation.
 fn s2_tt(dec: &DecComplex, evals: &[f64], evecs: &[Cpx], h0: &[Cpx], k: Vec3, e: [[f64; 3]; 3], lam: f64) -> f64 {
-    let (h1c, h2c) = metric_h1_h2(dec, &Fam::Tt { k, e, eps: ETA, phase: 0 }, &Fam::Tt { k, e, eps: -ETA, phase: 0 }, h0);
-    let (h1s, h2s) = metric_h1_h2(dec, &Fam::Tt { k, e, eps: ETA, phase: 1 }, &Fam::Tt { k, e, eps: -ETA, phase: 1 }, h0);
+    let (h1c, h2c) = metric_h1_h2_rich(dec, |eps| Fam::Tt { k, e, eps, phase: 0 }, h0);
+    let (h1s, h2s) = metric_h1_h2_rich(dec, |eps| Fam::Tt { k, e, eps, phase: 1 }, h0);
+    packed_duhamel(&h1c, &h1s, &h2c, &h2s, evals, evecs, 4 * dec.pos.len(), lam)
+}
+
+/// S''[cos] + S''[sin] for one TT polarisation with the C^3 window W_4.
+fn s2_tt_w4(dec: &DecComplex, evals: &[f64], evecs: &[Cpx], h0: &[Cpx], k: Vec3, e: [[f64; 3]; 3], lam: f64) -> f64 {
+    let (h1c, h2c) = metric_h1_h2_rich(dec, |eps| Fam::TtW4 { k, e, eps, phase: 0 }, h0);
+    let (h1s, h2s) = metric_h1_h2_rich(dec, |eps| Fam::TtW4 { k, e, eps, phase: 1 }, h0);
     packed_duhamel(&h1c, &h1s, &h2c, &h2s, evals, evecs, 4 * dec.pos.len(), lam)
 }
 
 /// S'' for a diffeomorphism family (Hermitian, no packing).
-fn s2_diff(dec: &DecComplex, evals: &[f64], evecs: &[Cpx], h0: &[Cpx], fam_p: &Fam, fam_m: &Fam, lam: f64) -> f64 {
-    let (h1, h2) = metric_h1_h2(dec, fam_p, fam_m, h0);
+fn s2_diff<F: Fn(f64) -> Fam>(dec: &DecComplex, evals: &[f64], evecs: &[Cpx], h0: &[Cpx], mk: F, lam: f64) -> f64 {
+    let (h1, h2) = metric_h1_h2_rich(dec, mk, h0);
     duhamel_mats(&h1, &h2, evals, evecs, 4 * dec.pos.len(), lam).2
 }
 
@@ -2014,7 +2157,7 @@ fn s2_diff(dec: &DecComplex, evals: &[f64], evecs: &[Cpx], h0: &[Cpx], fam_p: &F
 fn n_h(dec: &DecComplex, k0: f64) -> f64 {
     let mut s = 0.0_f64;
     for u in 0..dec.pos.len() {
-        let w = window_w(dec.pos[u].norm(), R_WIN);
+        let w = window_w(dec.pos[u].norm(), rw());
         s += dec.vol[u] * w * w;
     }
     0.25 * k0 * k0 * s
@@ -2028,7 +2171,7 @@ fn tt_background(dec: &DecComplex, evals: &[f64], evecs: &[Cpx], h0: &[Cpx], lam
     for &ax in &axes {
         let (ep, ex) = tt_tensors(ax);
         for e in [ep, ex] {
-            let (h1c, h2c) = metric_h1_h2(dec, &Fam::Tt { k: Vec3::zero(), e, eps: ETA, phase: 0 }, &Fam::Tt { k: Vec3::zero(), e, eps: -ETA, phase: 0 }, h0);
+            let (h1c, h2c) = metric_h1_h2_rich(dec, |eps| Fam::Tt { k: Vec3::zero(), e, eps, phase: 0 }, h0);
             let z = vec![Cpx::zero(); h1c.len()];
             acc += packed_duhamel(&h1c, &z, &h2c, &z, evals, evecs, 4 * dec.pos.len(), lam);
             cnt += 1.0;
@@ -2212,13 +2355,11 @@ fn run_cp2(tag: &str, dec: &DecComplex, evals: &[f64], evecs: &[Cpx], h0: &[Cpx]
         for &kh in &kg {
             let k = kh.scale(k0);
             let fdp = Fam::DiffDiv0 { k, eps: ETA };
-            let fdm = Fam::DiffDiv0 { k, eps: -ETA };
-            let sd = s2_diff(dec, evals, evecs, h0, &fdp, &fdm, lam);
+            let sd = s2_diff(dec, evals, evecs, h0, |eps| Fam::DiffDiv0 { k, eps }, lam);
             let vd = delta2_volume(dec, &fdp);
             ld = ld.max((sd - c0 * vd).abs());
             let fcp = Fam::DiffComp { k, eps: ETA };
-            let fcm = Fam::DiffComp { k, eps: -ETA };
-            let sc = s2_diff(dec, evals, evecs, h0, &fcp, &fcm, lam);
+            let sc = s2_diff(dec, evals, evecs, h0, |eps| Fam::DiffComp { k, eps }, lam);
             let vc = delta2_volume(dec, &fcp);
             lc = lc.max((sc - c0 * vc).abs());
         }
@@ -2228,12 +2369,10 @@ fn run_cp2(tag: &str, dec: &DecComplex, evals: &[f64], evecs: &[Cpx], h0: &[Cpx]
         {
             let k = kg[0].scale(k0);
             let fdp = Fam::DiffDiv0 { k, eps: ETA };
-            let fdm = Fam::DiffDiv0 { k, eps: -ETA };
-            let sd = s2_diff(dec, evals, evecs, h0, &fdp, &fdm, lam);
+            let sd = s2_diff(dec, evals, evecs, h0, |eps| Fam::DiffDiv0 { k, eps }, lam);
             let vd = delta2_volume(dec, &fdp);
             let fcp = Fam::DiffComp { k, eps: ETA };
-            let fcm = Fam::DiffComp { k, eps: -ETA };
-            let sc = s2_diff(dec, evals, evecs, h0, &fcp, &fcm, lam);
+            let sc = s2_diff(dec, evals, evecs, h0, |eps| Fam::DiffComp { k, eps }, lam);
             let vc = delta2_volume(dec, &fcp);
             println!("[dbg] {} k0={:.2}: div0 S''_diff = {:+.6e}, c0*d2V = {:+.6e}, resid = {:+.6e}; comp S'' = {:+.6e}, c0*d2V = {:+.6e}, resid = {:+.6e}",
                      tag, k0, sd, c0 * vd, sd - c0 * vd, sc, c0 * vc, sc - c0 * vc);
@@ -2272,7 +2411,7 @@ fn w4_derivs(r: f64, rw: f64) -> (f64, f64, f64) {
 /// J1[k][i] = d_i xi^k for xi = W4(r) khat cos(k.x)  (no 1/k0 normalisation).
 fn diff_j1_comp_w4(x: Vec3, k: Vec3) -> [[f64; 3]; 3] {
     let r = x.norm();
-    let (w, wp, _) = w4_derivs(r, R_WIN);
+    let (w, wp, _) = w4_derivs(r, rw());
     let kx = k.dot(x);
     let c = kx.cos();
     let s = kx.sin();
@@ -2292,12 +2431,12 @@ fn diff_j1_comp_w4(x: Vec3, k: Vec3) -> [[f64; 3]; 3] {
 /// J1[k][i] = d_i xi^k for xi = curl( W4(r) e1 cos(k.x) )  (no 1/k0 normalisation).
 fn diff_j1_div0_w4(x: Vec3, k: Vec3) -> [[f64; 3]; 3] {
     let r = x.norm();
-    let (w, wp, wpp) = w4_derivs(r, R_WIN);
+    let (w, wp, wpp) = w4_derivs(r, rw());
     let kx = k.dot(x);
     let c = kx.cos();
     let s = kx.sin();
     let (e1, _e2) = transverse_basis(k);
-    let a0 = PI / (2.0 * R_WIN);
+    let a0 = PI / (2.0 * rw());
     let mut d2 = [[0.0_f64; 3]; 3];
     if r < 1e-12 {
         for i in 0..3 {
@@ -2368,11 +2507,7 @@ fn s2_from_terms(d2: &[f64], b: &[Cpx], evals: &[f64], n: usize, lam: f64) -> f6
             let bmq = b[m * n + q].norm2();
             if bmq == 0.0 { continue; }
             let bb = evals[q];
-            let g = if (a - bb).abs() <= 1e-10 {
-                f_second(0.5 * (a + bb), lam)
-            } else {
-                (f_prime(a, lam) - f_prime(bb, lam)) / (a - bb)
-            };
+            let g = g_divided(a, bb, lam);
             t2 += g * bmq;
         }
     }
@@ -2405,8 +2540,8 @@ fn run_v11(tag: &str, dec: &DecComplex, evals: &[f64], evecs: &[Cpx], h0: &[Cpx]
     let k = dir.scale(k0);
     let (ep, ex) = tt_tensors(dir);
     let mk = |kx: Vec3, e: [[f64; 3]; 3]| -> (Vec<f64>, Vec<Cpx>) {
-        let (h1c, h2c) = metric_h1_h2(dec, &Fam::TtW4 { k: kx, e, eps: ETA, phase: 0 }, &Fam::TtW4 { k: kx, e, eps: -ETA, phase: 0 }, h0);
-        let (h1s, h2s) = metric_h1_h2(dec, &Fam::TtW4 { k: kx, e, eps: ETA, phase: 1 }, &Fam::TtW4 { k: kx, e, eps: -ETA, phase: 1 }, h0);
+        let (h1c, h2c) = metric_h1_h2_rich(dec, |eps| Fam::TtW4 { k: kx, e, eps, phase: 0 }, h0);
+        let (h1s, h2s) = metric_h1_h2_rich(dec, |eps| Fam::TtW4 { k: kx, e, eps, phase: 1 }, h0);
         packed_terms(&h1c, &h1s, &h2c, &h2s, evecs, n)
     };
     let tp = mk(k, ep);
@@ -2414,10 +2549,10 @@ fn run_v11(tag: &str, dec: &DecComplex, evals: &[f64], evecs: &[Cpx], h0: &[Cpx]
     let bp = mk(Vec3::zero(), ep);
     let bx = mk(Vec3::zero(), ex);
     let z = vec![Cpx::zero(); nn];
-    let (h1d, h2d) = metric_h1_h2(dec, &Fam::DiffDiv0W4 { k, eps: ETA }, &Fam::DiffDiv0W4 { k, eps: -ETA }, h0);
+    let (h1d, h2d) = metric_h1_h2_rich(dec, |eps| Fam::DiffDiv0W4 { k, eps }, h0);
     let td = packed_terms(&h1d, &z, &h2d, &z, evecs, n);
     let d2v_d = delta2_volume(dec, &Fam::DiffDiv0W4 { k, eps: ETA });
-    let (h1c2, h2c2) = metric_h1_h2(dec, &Fam::DiffCompW4 { k, eps: ETA }, &Fam::DiffCompW4 { k, eps: -ETA }, h0);
+    let (h1c2, h2c2) = metric_h1_h2_rich(dec, |eps| Fam::DiffCompW4 { k, eps }, h0);
     let tc = packed_terms(&h1c2, &z, &h2c2, &z, evecs, n);
     let d2v_c = delta2_volume(dec, &Fam::DiffCompW4 { k, eps: ETA });
     let mut itf = 0.0_f64;
@@ -2431,7 +2566,7 @@ fn run_v11(tag: &str, dec: &DecComplex, evals: &[f64], evecs: &[Cpx], h0: &[Cpx]
         let mut t2 = 0.0_f64;
         for i in 0..3 { for j in 0..3 { t2 += h[i][j] * h[i][j]; } }
         itf += dec.vol[u] * t2;
-        let (w, wp, _) = w4_derivs(x.norm(), R_WIN);
+        let (w, wp, _) = w4_derivs(x.norm(), rw());
         nvol += dec.vol[u] * w * w;
         gradw2 += dec.vol[u] * wp * wp;
     }
@@ -2477,7 +2612,7 @@ fn run_v11(tag: &str, dec: &DecComplex, evals: &[f64], evecs: &[Cpx], h0: &[Cpx]
 fn n_h_w4(dec: &DecComplex, k0: f64) -> f64 {
     let mut s = 0.0_f64;
     for u in 0..dec.pos.len() {
-        let (w, _, _) = w4_derivs(dec.pos[u].norm(), R_WIN);
+        let (w, _, _) = w4_derivs(dec.pos[u].norm(), rw());
         s += dec.vol[u] * w * w;
     }
     0.25 * k0 * k0 * s

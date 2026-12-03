@@ -6,9 +6,55 @@ Paper 5 v2.0 electric-sector audit (--electric-audit)
 
 [G10d] max |{Gamma4,H0}| = 0.000e0
 [G10d] max |V^dag D4^2 V - M| = 1.847e-13 (matrix element)
-[G10b] small cavity V = 61, eps = 1.0e-3: S_E''_FD = +2.64787925e-3, analytic = +5.36843940e-2, rel = 9.507e-1 (threshold 1e-5)
-[G10b] small cavity V = 61, eps = 5.0e-4: S_E''_FD = +2.64778421e-3, analytic = +5.36843940e-2, rel = 9.507e-1 (threshold 1e-5)
-[G10b] FAILED: rel = 9.507e-1 (threshold 1e-5)
-[G10b] the closed-form electric kernel does not reproduce the direct 4D finite
-[G10b] difference on the small cavity; the Z_E/Z_B scan is aborted rather than
-[G10b] reported, because the analytic coefficient is not yet verified.
+[GL] n = 48, sum w = 1.9999999999999976, sum w x^2 = 0.6666666666666653
+[G10b] small cavity V = 61, eps = 1.0e-3: S_E''_FD = +5.36843947e-2, analytic = +5.36843940e-2, rel = 1.373e-8 (threshold 1e-5)
+[G10b] small cavity V = 61, eps = 5.0e-4: S_E''_FD = +5.36843530e-2, analytic = +5.36843940e-2, rel = 7.639e-7 (threshold 1e-5)
+[G10b] PASS: rel = 7.639e-7 (threshold 1e-5)
+[G10c] packing check: Q(cos)+Q(sin) = +1.23959524e-1, Q(cos+i sin) = +1.23959524e-1, rel = 5.911e-14
+
+[G10a] constant potential phi = 1: |S_E''| = 4.365e-15 (threshold < 1e-13)
+
+[electric] E8: V = 303, 4V = 1212, dirs = 16, lams = [0.8, 1.2, 1.5, 2.0]
+[electric] E8 k0 = 0.35, Lam = 0.80: Z_E = +2.245493e-2 (CV 6.165e-5%), Z_B = +3.441059e-2 (CV 4.129e-4%), c_EM^2 = Z_B/Z_E = 1.532429
+[electric] E8 k0 = 0.35, Lam = 1.20: Z_E = +2.343807e-2 (CV 3.706e-5%), Z_B = +4.050645e-2 (CV 1.393e-4%), c_EM^2 = Z_B/Z_E = 1.728233
+[electric] E8 k0 = 0.35, Lam = 1.50: Z_E = +1.996258e-2 (CV 7.712e-5%), Z_B = +3.647148e-2 (CV 1.362e-4%), c_EM^2 = Z_B/Z_E = 1.826992
+[electric] E8 k0 = 0.35, Lam = 2.00: Z_E = +1.441815e-2 (CV 1.033e-4%), Z_B = +2.381298e-2 (CV 4.711e-4%), c_EM^2 = Z_B/Z_E = 1.651598
+[electric] E8 k0 = 0.55, Lam = 0.80: Z_E = +2.105103e-2 (CV 3.547e-4%), Z_B = +3.251292e-2 (CV 1.079e-3%), c_EM^2 = Z_B/Z_E = 1.544482
+[electric] E8 k0 = 0.55, Lam = 1.20: Z_E = +2.262514e-2 (CV 2.277e-4%), Z_B = +3.936602e-2 (CV 1.509e-4%), c_EM^2 = Z_B/Z_E = 1.739924
+[electric] E8 k0 = 0.55, Lam = 1.50: Z_E = +1.942586e-2 (CV 4.787e-4%), Z_B = +3.572157e-2 (CV 1.245e-5%), c_EM^2 = Z_B/Z_E = 1.838867
+[electric] E8 k0 = 0.55, Lam = 2.00: Z_E = +1.413552e-2 (CV 6.357e-4%), Z_B = +2.343413e-2 (CV 8.581e-4%), c_EM^2 = Z_B/Z_E = 1.657818
+[electric] E8 k0 = 0.75, Lam = 0.80: Z_E = +1.917277e-2 (CV 1.115e-3%), Z_B = +2.995921e-2 (CV 2.294e-3%), c_EM^2 = Z_B/Z_E = 1.562591
+[electric] E8 k0 = 0.75, Lam = 1.20: Z_E = +2.150281e-2 (CV 7.977e-4%), Z_B = +3.778405e-2 (CV 2.428e-4%), c_EM^2 = Z_B/Z_E = 1.757168
+[electric] E8 k0 = 0.75, Lam = 1.50: Z_E = +1.867756e-2 (CV 1.698e-3%), Z_B = +3.466919e-2 (CV 8.569e-4%), c_EM^2 = Z_B/Z_E = 1.856194
+[electric] E8 k0 = 0.75, Lam = 2.00: Z_E = +1.373831e-2 (CV 2.226e-3%), Z_B = +2.289830e-2 (CV 7.706e-4%), c_EM^2 = Z_B/Z_E = 1.666748
+
+[electric] Z3: V = 389, 4V = 1556, dirs = 16, lams = [0.8, 1.2, 1.5, 2.0]
+[electric] Z3 k0 = 0.35, Lam = 0.80: Z_E = +1.879547e-2 (CV 1.212e-1%), Z_B = +2.880769e-2 (CV 1.955e-1%), c_EM^2 = Z_B/Z_E = 1.532693
+[electric] Z3 k0 = 0.35, Lam = 1.20: Z_E = +2.157014e-2 (CV 9.236e-2%), Z_B = +3.726006e-2 (CV 6.335e-1%), c_EM^2 = Z_B/Z_E = 1.727390
+[electric] Z3 k0 = 0.35, Lam = 1.50: Z_E = +2.054327e-2 (CV 1.026e-1%), Z_B = +3.695165e-2 (CV 7.288e-1%), c_EM^2 = Z_B/Z_E = 1.798723
+[electric] Z3 k0 = 0.35, Lam = 2.00: Z_E = +1.740089e-2 (CV 1.304e-1%), Z_B = +3.064403e-2 (CV 7.795e-1%), c_EM^2 = Z_B/Z_E = 1.761062
+[electric] Z3 k0 = 0.55, Lam = 0.80: Z_E = +1.746882e-2 (CV 2.845e-1%), Z_B = +2.702075e-2 (CV 1.859e-1%), c_EM^2 = Z_B/Z_E = 1.546798
+[electric] Z3 k0 = 0.55, Lam = 1.20: Z_E = +2.077432e-2 (CV 2.156e-1%), Z_B = +3.611446e-2 (CV 7.546e-1%), c_EM^2 = Z_B/Z_E = 1.738418
+[electric] Z3 k0 = 0.55, Lam = 1.50: Z_E = +1.999435e-2 (CV 2.457e-1%), Z_B = +3.615723e-2 (CV 9.247e-1%), c_EM^2 = Z_B/Z_E = 1.808372
+[electric] Z3 k0 = 0.55, Lam = 2.00: Z_E = +1.708705e-2 (CV 3.190e-1%), Z_B = +3.020135e-2 (CV 1.040e0%), c_EM^2 = Z_B/Z_E = 1.767499
+[electric] Z3 k0 = 0.75, Lam = 0.80: Z_E = +1.570055e-2 (CV 4.876e-1%), Z_B = +2.462717e-2 (CV 1.246e-1%), c_EM^2 = Z_B/Z_E = 1.568555
+[electric] Z3 k0 = 0.75, Lam = 1.20: Z_E = +1.967996e-2 (CV 3.671e-1%), Z_B = +3.453112e-2 (CV 9.090e-1%), c_EM^2 = Z_B/Z_E = 1.754633
+[electric] Z3 k0 = 0.75, Lam = 1.50: Z_E = +1.923159e-2 (CV 4.363e-1%), Z_B = +3.504785e-2 (CV 1.197e0%), c_EM^2 = Z_B/Z_E = 1.822411
+[electric] Z3 k0 = 0.75, Lam = 2.00: Z_E = +1.664643e-2 (CV 5.856e-1%), Z_B = +2.957701e-2 (CV 1.413e0%), c_EM^2 = Z_B/Z_E = 1.776778
+
+[electric-audit] complete, total 997.35s
+
+[electric-fit] post-fit of the logged rows: c_EM^2 = a + b k0^2 over k0 in {0.35, 0.55, 0.75}
+[electric-fit] E8 Lam=0.80: c_EM^2(k0^2->0) = 1.523911, slope = +0.068628
+[electric-fit] E8 Lam=1.20: c_EM^2(k0^2->0) = 1.720115, slope = +0.065801
+[electric-fit] E8 Lam=1.50: c_EM^2(k0^2->0) = 1.818832, slope = +0.066388
+[electric-fit] E8 Lam=2.00: c_EM^2(k0^2->0) = 1.647390, slope = +0.034426
+[electric-fit] Z3 Lam=0.80: c_EM^2(k0^2->0) = 1.522469, slope = +0.081659
+[electric-fit] Z3 Lam=1.20: c_EM^2(k0^2->0) = 1.719756, slope = +0.061948
+[electric-fit] Z3 Lam=1.50: c_EM^2(k0^2->0) = 1.792110, slope = +0.053848
+[electric-fit] Z3 Lam=2.00: c_EM^2(k0^2->0) = 1.756690, slope = +0.035716
+[electric-fit] Z3/E8 ratios at k0 = 0.55:
+[electric-fit]   Lam=0.80: Z_E(Z3)/Z_E(E8) = 0.829832, Z_B(Z3)/Z_B(E8) = 0.831077
+[electric-fit]   Lam=1.20: Z_E(Z3)/Z_E(E8) = 0.918196, Z_B(Z3)/Z_B(E8) = 0.917402
+[electric-fit]   Lam=1.50: Z_E(Z3)/Z_E(E8) = 1.029265, Z_B(Z3)/Z_B(E8) = 1.012196
+[electric-fit]   Lam=2.00: Z_E(Z3)/Z_E(E8) = 1.208802, Z_B(Z3)/Z_B(E8) = 1.288776

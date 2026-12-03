@@ -30,6 +30,7 @@ LOGS = {
     "grav": "paper5_v2_gravity_diag.log",
     "lam": "paper5_v2_stage0b_lam_scan.log",
     "offg": "paper5_v2_offorigin_audit.log",
+    "r2": "paper5_v2_1_rint52_and_m0.log",
 }
 
 TEX = io.open(TEX_PATH, encoding="utf-8").read()
@@ -183,6 +184,37 @@ check("ergo m=1", "erg", r"m = 1: E8 CV\(Z_bar\) = ([\d.]+)%", r"0.1439", 0.1439
 check("ergo m=8", "erg", r"m = 8: E8 CV\(Z_bar\) = ([\d.]+)%", r"0.0129", 0.0129, tol=1e-3)
 check("ergo frozen", "erg", r"m = 8: .*Z3 CV\(Z_bar\) = ([\d.]+)%", r"0.1418", 0.1418, tol=1e-3)
 check("ergo ratio", "erg", r"m = 8: .*ratio Z3/E8 = ([\d.]+)", r"11.0", 11.012, tol=5e-3)
+
+# =============================================================================
+# R_int = 5.2 density comparison and m0 scan (paper5_v2_1_rint52_and_m0.log)
+# =============================================================================
+check("r2 E8 5.2 ZB", "r2", r"\[r2\] E8 R_int=5\.2: Z_B = ([\d.e+-]+)", r"3.9460\times 10^{-2}", 3.946010e-2, tol=2e-3)
+check("r2 E8 5.2 ZE", "r2", r"\[r2\] E8 R_int=5\.2: Z_B = [\d.e+-]+, Z_E = ([\d.e+-]+)", r"2.2567\times 10^{-2}", 2.256674e-2, tol=2e-3)
+check("r2 E8 5.2 cEM", "r2", r"\[r2\] E8 R_int=5\.2: .*c_EM\^2 = ([\d.]+)", r"1.7486", 1.748596, tol=2e-3)
+check("r2 Z3 5.2 ZB", "r2", r"\[r2\] Z3 R_int=5\.2: Z_B = ([\d.e+-]+)", r"3.6507\times 10^{-2}", 3.650707e-2, tol=2e-3)
+check("r2 Z3 5.2 cEM", "r2", r"\[r2\] Z3 R_int=5\.2: .*c_EM\^2 = ([\d.]+)", r"1.7557", 1.755655, tol=2e-3)
+check("r2b E8 5.2 Zg", "r2", r"\[r2b\] E8 R_int=5\.2: Z_grav = ([\d.e+-]+)", r"9.5853\times 10^{-3}", 9.585340e-3, tol=2e-3)
+check("r2b Z3 5.2 Zg", "r2", r"\[r2b\] Z3 R_int=5\.2: Z_grav = ([\d.e+-]+)", r"4.3295\times 10^{-2}", 4.329539e-2, tol=2e-3)
+check("m0 0 ZB", "r2", r"\[r2\] m0 = 0\.00: Z_B = ([\d.e+-]+)", r"4.2943\times 10^{-2}", 4.294343e-2, tol=2e-3)
+check("m0 0 cEM", "r2", r"\[r2\] m0 = 0\.00: .*c_EM\^2 = ([\d.]+)", r"1.7242", 1.724173, tol=2e-3)
+check("m0 0 Zg", "r2", r"\[r2b\] m0 = 0\.00: Z_grav = ([\d.e+-]+)", r"1.1546\times 10^{-2}", 1.154562e-2, tol=2e-3)
+check("m0 005 Zg", "r2", r"\[r2b\] m0 = 0\.05: Z_grav = ([\d.e+-]+)", r"9.4969\times 10^{-3}", 9.496865e-3, tol=2e-3)
+check("m0 020 ZB", "r2", r"\[r2\] m0 = 0\.20: Z_B = ([\d.e+-]+)", r"2.9362\times 10^{-2}", 2.936220e-2, tol=2e-3)
+check("m0 020 cEM", "r2", r"\[r2\] m0 = 0\.20: .*c_EM\^2 = ([\d.]+)", r"1.7733", 1.773260, tol=2e-3)
+check("m0 020 Zg", "r2", r"\[r2b\] m0 = 0\.20: Z_grav = ([\d.e+-]+)", r"4.1787\times 10^{-3}", 4.178728e-3, tol=2e-3)
+zb45 = grep("elec", r"\[electric\] E8 k0 = 0\.55, Lam = 1\.20: Z_E = [+-][\d.e+-]+ \(CV [\d.e+-]+%\), Z_B = ([+-][\d.e+-]+)")
+if zb45:
+    check_derived("r2 shift ZB", (3.946010e-2 / zb45 - 1.0) * 100.0, 0.24, r"+0.24\%", tol=5e-2)
+check_derived("r2 shift Zg", (9.585340e-3 / 9.496865e-3 - 1.0) * 100.0, 0.93, r"+0.93\%", tol=5e-2)
+check_derived("r2 shift cEM", (1.748596 / 1.739921 - 1.0) * 100.0, 0.50, r"+0.50\%", tol=5e-2)
+check_derived("r2 Zg/cont 5.2", 9.585340e-3 / 1.79587e-2, 0.533744, r"0.534\times", tol=5e-3)
+check_derived("r2 Z3/cont 5.2", 4.329539e-2 / 1.79587e-2, 2.410831, r"2.411\times", tol=2e-3)
+check_derived("m0 005 ZB drop", (3.936599e-2 / 4.294343e-2 - 1.0) * 100.0, -8.3, r"-8.3\%", tol=5e-2)
+check_derived("m0 005 Zg drop", (9.496865e-3 / 1.154562e-2 - 1.0) * 100.0, -17.7, r"-17.7\%", tol=5e-2)
+check_derived("m0 020 ZB drop", (2.936220e-2 / 4.294343e-2 - 1.0) * 100.0, -31.6, r"-31.6\%", tol=5e-2)
+check_derived("m0 020 Zg drop", (4.178728e-3 / 1.154562e-2 - 1.0) * 100.0, -63.8, r"-63.8\%", tol=5e-2)
+check_derived("m0 005 cEM rise", (1.739921 / 1.724173 - 1.0) * 100.0, 0.91, r"+0.91\%", tol=5e-2)
+check_derived("m0 020 cEM rise", (1.773260 / 1.724173 - 1.0) * 100.0, 2.85, r"+2.85\%", tol=5e-2)
 
 # =============================================================================
 # Report

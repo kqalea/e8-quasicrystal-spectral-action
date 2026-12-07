@@ -42,3 +42,12 @@ keywords:
   - spin-2 counterterms
   - Wilson fermions
   - hep-th
+preferred-citation:
+  type: article
+  title: "Symmetry Constraints and Non-Periodic Limits of One-Loop Gauge and Spin-2 Counterterms on a Cut-and-Project Icosahedral Lattice"
+  authors:
+    - family-names: "Chen"
+      given-names: "Yen-Fu"
+      orcid: "https://orcid.org/0009-0007-5349-6846"
+  year: 2026
+  notes: "Preprint archived in paper/paper_5.pdf"

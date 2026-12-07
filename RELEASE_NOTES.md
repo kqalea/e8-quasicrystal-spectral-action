@@ -11,7 +11,7 @@ No new calculations; 23 pages, 0 error / 0 overfull / 0 undefined reference; 114
 - **Reproducibility Statement** now cites the `v2.0.0` archival record
   `10.5281/zenodo.24791216` alongside the Concept DOI and notes this `v2.0.1` patch.
 - **Boundary wording kept asymptotic.** The unrounded two-point estimate is
-  `3.656 pp`, so the paper uses `<~3.7 pp (<~8%)` and `<~92%>` rather than a hard
+  `3.656 pp`, so the paper uses `<~3.7 pp (<~8%)` and `>~92%` rather than a hard
   `<= 3.65` inequality; the exact `f_b c = 0.165 -> 3.66 pp` derivation is in §4.2 and
   the massless-limit `0.643x` was added to the §1 scope bullet.
 - **PDF version label** now reads `Version 2.0.1 (December 3, 2026)`, aligned with the

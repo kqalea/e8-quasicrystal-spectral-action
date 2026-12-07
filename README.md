@@ -1,7 +1,7 @@
 # e8-quasicrystal-spectral-action
 
 [![CI](https://github.com/kqalea/e8-quasicrystal-spectral-action/actions/workflows/ci.yml/badge.svg)](https://github.com/kqalea/e8-quasicrystal-spectral-action/actions/workflows/ci.yml)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24775982.svg)](https://doi.org/10.5281/zenodo.24775982)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24791749.svg)](https://doi.org/10.5281/zenodo.24791749)
 
 Two dependency-free Rust engines that evaluate the exact one-loop spectral action of a single
 metric- and gauge-covariant Voronoi–DEC Wilson–Dirac operator on a three-dimensional
@@ -18,8 +18,7 @@ Spin-2 Counterterms on a Cut-and-Project Icosahedral Lattice* (manuscript in [`p
 > (`omega -> -omega`) and violated `grad_i gamma^j = 0`. The defect is fixed in
 > `v2.0.0`, verified by the first-principles gate `G2b-5` (`grad_i gamma^j = 0` to
 > `7.32e-16`), and a full manifest is archived in
-> [`logs/RETRACTED_v1_gravity.md`](logs/RETRACTED_v1_gravity.md). Use `v2.0.1` (or the latest `v2.0.x`)
-> via the Concept DOI `10.5281/zenodo.24775982`.
+> [`logs/RETRACTED_v1_gravity.md`](logs/RETRACTED_v1_gravity.md). Use `v2.0.1` via the Version DOI `10.5281/zenodo.24791749`.
 
 ## What this is
 
